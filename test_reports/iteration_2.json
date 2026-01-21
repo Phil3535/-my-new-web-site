@@ -1,0 +1,112 @@
+{
+  "summary": "Comprehensive E2E testing of CryptoBot Pro SaaS platform. Backend: 19/19 tests passed (100%). Frontend: All pages functional but CRITICAL BUG found - error messages show 'body stream already read' instead of actual API error messages.",
+  "backend_issues": {
+    "critical": [],
+    "minor": []
+  },
+  "frontend_issues": {
+    "critical": [
+      {
+        "component": "Error Handling (Global)",
+        "issue": "All API error responses show 'Failed to execute json on Response: body stream already read' instead of actual error messages like 'Email already registered' or 'Invalid credentials'",
+        "affected_flows": ["Login with wrong credentials", "Registration with duplicate email", "Bot creation without exchange", "Exchange connection with invalid keys"],
+        "priority": "HIGH",
+        "root_cause": "Response body is being read twice somewhere in the fetch handling chain"
+      }
+    ],
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": [
+    "/app/tests/test_backend_api.py",
+    "/app/test_reports/pytest/pytest_results_iter2.xml"
+  ],
+  "action_items": [
+    "FIX CRITICAL: Debug and fix the 'body stream already read' error in frontend fetch error handling - affects all error messages across the app",
+    "The issue appears in: login(), register(), handleSubmit() in CreateBotModal, handleConnect() in ExchangePage"
+  ],
+  "critical_code_review_comments": [
+    "The fetch pattern 'const data = await res.json(); if (!res.ok) throw new Error(data.detail)' is correct but something is consuming the response body before this code runs",
+    "ESLint warnings for missing useEffect dependencies should be addressed",
+    "Consider using a centralized API client with proper error handling"
+  ],
+  "updated_files": [],
+  "success_rate": {
+    "backend": "100% (19/19 tests passed)",
+    "frontend": "85% - All pages work but error handling is broken"
+  },
+  "test_credentials": {
+    "note": "Tests create unique users with uuid-based emails for each test run"
+  },
+  "seed_data_creation": "No seed data created - tests use dynamically generated test users",
+  "retest_needed": true,
+  "should_main_agent_self_test": false,
+  "tests_executed": {
+    "landing_page": {
+      "hero_section": "PASS",
+      "stats_visible": "PASS",
+      "feature_cards": "PASS (4 cards)",
+      "cta_buttons": "PASS",
+      "navigation_links": "PASS"
+    },
+    "registration_flow": {
+      "form_validation": "PASS",
+      "successful_registration": "PASS",
+      "redirect_to_dashboard": "PASS",
+      "duplicate_email_error": "FAIL - Shows wrong error message"
+    },
+    "login_flow": {
+      "form_validation": "PASS",
+      "successful_login": "PASS",
+      "redirect_to_dashboard": "PASS",
+      "wrong_credentials_error": "FAIL - Shows wrong error message"
+    },
+    "logout": {
+      "logout_button_works": "PASS",
+      "clears_token": "PASS",
+      "redirects_to_landing": "PASS"
+    },
+    "dashboard": {
+      "stats_cards_display": "PASS",
+      "action_cards_navigate": "PASS"
+    },
+    "bot_management": {
+      "modal_opens": "PASS",
+      "form_validation": "PASS",
+      "strategy_selection": "PASS",
+      "symbol_dropdown": "PASS",
+      "investment_input": "PASS",
+      "bot_creation_error": "FAIL - Shows wrong error message (no exchange)"
+    },
+    "exchange_page": {
+      "not_connected_form": "PASS",
+      "exchange_dropdown": "PASS",
+      "api_key_inputs": "PASS",
+      "connection_error": "FAIL - Shows wrong error message"
+    },
+    "pricing_page": {
+      "all_3_tiers_display": "PASS",
+      "features_list": "PASS",
+      "subscribe_buttons": "PASS",
+      "stripe_checkout_redirect": "PASS"
+    },
+    "navigation": {
+      "sidebar_navigation": "PASS",
+      "active_state_highlights": "PASS",
+      "mobile_menu_toggle": "PASS"
+    },
+    "responsive_design": {
+      "mobile_landing": "PASS",
+      "mobile_register": "PASS",
+      "mobile_dashboard": "PASS",
+      "mobile_pricing": "PASS",
+      "mobile_sidebar": "PASS"
+    },
+    "api_auth": {
+      "protected_endpoints_reject_unauthenticated": "PASS",
+      "accept_valid_jwt": "PASS"
+    }
+  },
+  "context_for_next_testing_agent": "All core features tested. CRITICAL BUG: Error messages across the app show 'body stream already read' instead of actual API error messages. This affects login errors, registration errors, bot creation errors, and exchange connection errors. The backend returns correct error messages (verified via pytest), but the frontend is not displaying them correctly. Main agent needs to fix the fetch error handling pattern."
+}
