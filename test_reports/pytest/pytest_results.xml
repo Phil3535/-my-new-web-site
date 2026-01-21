@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="1" failures="0" skipped="0" tests="19" time="21.010" timestamp="2026-01-21T03:50:47.267639+00:00" hostname="agent-env-97fdae9a-584f-4849-8979-119db02f58dd"><testcase classname="tests.test_backend_api.TestHealthEndpoints" name="test_api_root" time="0.482" /><testcase classname="tests.test_backend_api.TestHealthEndpoints" name="test_health_check" time="0.765" /><testcase classname="tests.test_backend_api.TestAuthEndpoints" name="test_register_success" time="0.684" /><testcase classname="tests.test_backend_api.TestAuthEndpoints" name="test_register_duplicate_email" time="1.115" /><testcase classname="tests.test_backend_api.TestAuthEndpoints" name="test_login_success" time="1.340" /><testcase classname="tests.test_backend_api.TestAuthEndpoints" name="test_login_invalid_credentials" time="0.450" /><testcase classname="tests.test_backend_api.TestUserProfile" name="test_get_profile_authenticated" time="1.806" /><testcase classname="tests.test_backend_api.TestUserProfile" name="test_get_profile_unauthenticated" time="0.664" /><testcase classname="tests.test_backend_api.TestDashboardStats" name="test_get_dashboard_stats" time="1.342" /><testcase classname="tests.test_backend_api.TestDashboardStats" name="test_dashboard_stats_unauthenticated" time="0.767" /><testcase classname="tests.test_backend_api.TestPlansEndpoint" name="test_get_plans" time="0.445" /><testcase classname="tests.test_backend_api.TestBotsEndpoints" name="test_list_bots_empty" time="1.785" /><testcase classname="tests.test_backend_api.TestBotsEndpoints" name="test_create_bot_without_exchange" time="0.555"><error message="failed on setup with &quot;requests.exceptions.JSONDecodeError: Expecting value: line 1 column 1 (char 0)&quot;">/root/.venv/lib/python3.11/site-packages/requests/models.py:976: in json
+    return complexjson.loads(self.text, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.11/json/__init__.py:346: in loads
+    return _default_decoder.decode(s)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.11/json/decoder.py:337: in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.11/json/decoder.py:355: in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+E   json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+
+During handling of the above exception, another exception occurred:
+tests/test_backend_api.py:209: in auth_token
+    return response.json()["access_token"]
+           ^^^^^^^^^^^^^^^
+/root/.venv/lib/python3.11/site-packages/requests/models.py:980: in json
+    raise RequestsJSONDecodeError(e.msg, e.doc, e.pos)
+E   requests.exceptions.JSONDecodeError: Expecting value: line 1 column 1 (char 0)</error></testcase><testcase classname="tests.test_backend_api.TestBotsEndpoints" name="test_bots_list_unauthenticated" time="0.449" /><testcase classname="tests.test_backend_api.TestExchangeEndpoints" name="test_exchange_status_not_connected" time="1.675" /><testcase classname="tests.test_backend_api.TestExchangeEndpoints" name="test_exchange_connect_invalid_keys" time="2.907" /><testcase classname="tests.test_backend_api.TestExchangeEndpoints" name="test_exchange_status_unauthenticated" time="0.474" /><testcase classname="tests.test_backend_api.TestSubscriptionEndpoints" name="test_checkout_creates_session" time="2.029" /><testcase classname="tests.test_backend_api.TestSubscriptionEndpoints" name="test_checkout_invalid_plan" time="1.118" /></testsuite></testsuites>
