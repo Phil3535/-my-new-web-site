@@ -52,7 +52,8 @@ const AuthProvider = ({ children }) => {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ email, password })
     });
-    const data = await res.json();
+    const text = await res.text();
+    const data = text ? JSON.parse(text) : {};
     if (!res.ok) throw new Error(data.detail || 'Login failed');
     localStorage.setItem('token', data.access_token);
     setToken(data.access_token);
@@ -65,7 +66,8 @@ const AuthProvider = ({ children }) => {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ email, password, name })
     });
-    const data = await res.json();
+    const text = await res.text();
+    const data = text ? JSON.parse(text) : {};
     if (!res.ok) throw new Error(data.detail || 'Registration failed');
     localStorage.setItem('token', data.access_token);
     setToken(data.access_token);
