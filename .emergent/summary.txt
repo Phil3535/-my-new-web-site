@@ -1,0 +1,161 @@
+<analysis>**original_problem_statement:**
+The user initially requested a clone of the BeeTV streaming application. The project then pivoted to creating a custom IPTV player named Empire Streams, which would use the Xtreme Codes API for users to log in with their own IPTV subscriptions. After encountering significant technical hurdles with video playback on iOS web browsers due to CORS restrictions, the user decided to abandon the streaming app project.
+
+The user then pivoted to a new idea: a passive income-generating application. After discussing crypto mining and trading bots, the user settled on building a trading bot Software-as-a-Service (SaaS) platform named **CryptoBot Pro**.
+
+**PRODUCT REQUIREMENTS (CryptoBot Pro):**
+- **Platform:** A separate, new web application.
+- **Functionality:** A SaaS platform where users can subscribe to use automated crypto trading bots.
+- **Primary Business Model:** The user (platform owner) collects monthly subscription fees, and does not want to be involved in active trading or support. The bot should be self-sustainable and learn/adapt on its own.
+- **Exchange Integration:** Start with Crypto.com.
+- **Subscription Model:**
+    - Basic Tier: 9/month
+    - Pro Tier: 9/month
+    - Elite Tier: 9/month
+- **Trial:** A 7-day free trial for all new users.
+- **Payment Gateway:** Stripe for handling subscriptions.
+- **Core Strategies:** The bot should use smart, adaptive strategies like Grid Trading, Dollar-Cost Averaging (DCA), and Trend Following.
+
+**User's preferred language**: English
+
+**what currently exists?**
+The agent has abandoned the previous BeeTV / Empire Streams projects and started building the **CryptoBot Pro** application from scratch in a new  directory. The initial backend structure has been created, including the trading engine, a placeholder server file, and a bot automation script. The necessary Python libraries (, ) for trading have been installed. The previous projects' files still exist in the workspace but are considered deprecated.
+
+**Last working item**:
+    - Last item agent was working: The agent was in the initial phase of building the backend for the **CryptoBot Pro** SaaS platform. It had just finished creating the file  and was about to start building the frontend.
+    - Status: IN PROGRESS
+    - Agent Testing Done: N
+    - User Testing Done: N
+    - Which testing method agent to use? Both. The backend will require testing of the trading logic and API endpoints. The frontend will require testing of the user dashboard and bot management interface.
+
+**All Pending/In progress Issue list**:
+  There are no specific bugs or errors at this stage, as the project is in its infancy. The main pending item is the completion of the project itself.
+
+**In progress Task List**:
+  - Task 1: Build the CryptoBot Pro SaaS Platform (Priority: P0)
+     - Where to resume: The agent just created the backend file . The immediate next step is to start building the React frontend structure within the  directory. This includes creating the main , pages for authentication (Login/Register), and a main dashboard layout.
+     - What will be achieved with this? This will create a complete, functional MVP of the trading bot platform, ready for the user to test with their Crypto.com API keys.
+     - Status: IN PROGRESS
+     - Should Test frontend/backend/both after fix? Both
+     - Blocked on something: No.
+
+**Upcoming and Future Tasks**
+*   **Upcoming Tasks (Phase 1 - MVP):**
+    *   **P0: Update Supervisor Config:** The  service is still configured to run the old  from the IPTV project. This must be updated to point to  to run the new application.
+    *   **P0: Build Frontend Foundation:** Create the React app structure inside .
+    *   **P1: Implement User Authentication:** Build the frontend pages (Login, Register) and backend endpoints for user registration and JWT-based login.
+    *   **P1: Build User Dashboard:** Create the main dashboard UI where users will connect their exchange and manage bots.
+    *   **P1: Implement Exchange API Connection:** Create a secure form for users to enter their Crypto.com API keys and a backend service to encrypt and store them.
+    *   **P2: Implement Bot Management:** Build the UI and APIs for users to create, configure (choose strategy, trading pair), start, and stop their trading bots.
+
+*   **Future Tasks (Post-MVP):**
+    *   **Stripe Integration:** Integrate Stripe to handle the 3-tier monthly subscriptions and the 7-day free trial.
+    *   **Admin Dashboard:** Build a dashboard for the user (as admin) to view subscribers, revenue, and overall platform status.
+    *   **Backtesting Feature:** Allow users to test trading strategies against historical data.
+    *   **Enhanced Analytics:** Provide users with detailed performance charts and reports for their bots.
+    *   **Support for More Exchanges:** Integrate other exchanges like Binance and Coinbase.
+
+**Completed work in this session**
+- **BeeTV Clone (Abandoned):**
+  - Created a frontend-only clone of BeeTV with mock data.
+  - Integrated the clone with the TMDB API to fetch real movie/TV show data and trailers.
+- **Empire Streams IPTV Player (Abandoned):**
+  - Pivoted to a new project to build a premium IPTV player.
+  - Implemented a backend with Xtreme Codes API integration for user authentication.
+  - Built a frontend for user registration, login, and connecting IPTV services.
+  - Debugged video playback issues on iOS, identifying CORS as the root cause.
+- **CryptoBot Pro (Active):**
+  - Started a new project from scratch in the  directory.
+  - Installed required Python libraries (, ).
+  - Created initial backend files: , , .
+
+**Earlier issues found/mentioned but not fixed**
+   - **Issue 1: Empire Streams video playback fails on iOS.**
+     - **Debug checklist:** This issue is due to iOS Safari's strict CORS policy blocking the M3U8 stream from the user's IPTV server.
+     - **Why to solve this issue and what will be achieved with this?** This issue is no longer relevant as the **Empire Streams project has been abandoned** by the user. The fix would require the user to add CORS headers to their IPTV server.
+     - **Should Test frontend/backend/both after fix:** N/A
+     - **Is recurring issue?** N/A
+
+**Known issue recurrence from previous fork**
+  - None.
+
+**Code Architecture**
+
+
+**Key Technical Concepts**
+- **Backend:** FastAPI (Python)
+- **Frontend:** React
+- **Database:** MongoDB
+- **Trading Integration:**  library to connect to cryptocurrency exchanges.
+- **Payments:** Stripe (planned for subscriptions).
+
+**key DB schema**
+*   **users:** 
+*   **exchange_keys:** 
+*   **bots:** 
+
+**changes in tech stack**
+- The entire project has pivoted from a media streaming application to a cryptocurrency trading bot SaaS platform.
+- The active codebase is now located in .
+- New core dependencies have been added:  and .
+
+**All files of reference**
+*   **Active Project Files (CryptoBot Pro):**
+    *   : Contains the core logic for the trading strategies.
+    *   : The main FastAPI server to be developed for handling users, bots, and APIs.
+    *   : Script intended to run active bots in the background.
+*   **Deprecated Project Files:** All files outside the  directory are from previous, abandoned projects.
+
+**Areas that need refactoring**:
+The entire workspace needs a cleanup. It contains two abandoned projects alongside the new active one. The  configuration points to the wrong backend server. The next agent should focus all work within the  directory and update the supervisor configuration as a first step.
+
+**key api endpoints**
+*   
+*   
+*    (POST)
+*    (GET, POST, PUT, DELETE)
+*   
+
+**Critical Info for New Agent**
+- **Project Pivot:** The user has completely changed project direction. **Ignore all previous work on BeeTV and Empire Streams.** The sole focus is now on building the **CryptoBot Pro** SaaS platform in the  directory.
+- **Update Supervisor:** The very first technical task should be to update the  configuration to run the new server located at . The current configuration is pointing to the old, deprecated backend.
+- **User Frustration:** The user has expressed frustration when feeling that progress is stalled or misaligned with their requests. Maintain clear and direct communication about the current task (building CryptoBot Pro) and avoid referencing the old projects.
+- **Mobile-First Testing:** The user is testing on their phone (iPhone) and lacks access to a desktop browser console. All debugging information must be made visible directly on the UI.
+
+**documents and test reports created in this job**
+- 
+
+**Last 10 User Messages and any pending HUMAN messages**
+1.  **User:** Asks to build a CryptoBot Pro SaaS platform where they just collect subscriptions.
+2.  **Agent:** Proposes a smart adaptive bot as a more feasible starting point than a true self-learning AI.
+3.  **User:** Agrees with the agent's recommendation.
+4.  **Agent:** Starts building CryptoBot Pro.
+5.  **User:** Why did u show me the IPTV app? - User is confused by a summary mentioning the old project.
+6.  **Agent:** Clarifies they are now 100% focused on CryptoBot Pro.
+7.  **Agent:** Creates backend files for CryptoBot Pro.
+8.  **User:** Keep building
+9.  **Agent:** Continues building.
+10. **User:** Why are you stopping ? - User perceives a pause in the agent's work.
+11. **Agent:** Reassures the user they are not stopping and will build the frontend next.
+
+**Project Health Check:**
+*   **Broken:** The previous projects (BeeTV, Empire Streams) are abandoned and non-functional, particularly on iOS.
+*   **Mocked:** N/A. The new project requires real API integration.
+
+**3rd Party Integrations**
+*   **Crypto.com:** To be integrated via the  library for trading. Requires user-provided API keys.
+*   **Stripe:** To be integrated for handling SaaS subscriptions. Requires user-provided API keys.
+*   **TMDB API (Deprecated):** Used in the abandoned BeeTV project.
+*   **Xtreme Codes API (Deprecated):** Used in the abandoned Empire Streams project.
+
+**Testing status**
+  - Testing agent used after significant changes: NO
+  - Troubleshoot agent used after agent stuck in loop: NO
+  - Test files created: []
+  - Known regressions: []
+
+**Credentials to test flow:**
+The user needs to create an account on the platform once the auth system is built. For bot functionality, the user will need to provide their own **Crypto.com API keys**.
+
+**What agent forgot to execute**
+The agent started building a completely new backend service () but forgot to update the  configuration to run it. The system will fail to start the correct backend service until this is fixed.</analysis>
