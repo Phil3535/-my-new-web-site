@@ -66,28 +66,22 @@ const AuthProvider = ({ children }) => {
   };
 
   const login = async (email, password) => {
-    const res = await fetch(`${API_URL}/api/auth/login`, {
+    const data = await apiRequest(`${API_URL}/api/auth/login`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ email, password })
     });
-    const text = await res.text();
-    const data = text ? JSON.parse(text) : {};
-    if (!res.ok) throw new Error(data.detail || 'Login failed');
     localStorage.setItem('token', data.access_token);
     setToken(data.access_token);
     return data;
   };
 
   const register = async (email, password, name) => {
-    const res = await fetch(`${API_URL}/api/auth/register`, {
+    const data = await apiRequest(`${API_URL}/api/auth/register`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ email, password, name })
     });
-    const text = await res.text();
-    const data = text ? JSON.parse(text) : {};
-    if (!res.ok) throw new Error(data.detail || 'Registration failed');
     localStorage.setItem('token', data.access_token);
     setToken(data.access_token);
     return data;
