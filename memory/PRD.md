@@ -45,11 +45,26 @@ Build a crypto trading bot SaaS platform named "CryptoBot Pro" where users can s
 - [x] Bots Page with create bot modal
 - [x] Exchange Connection Page
 - [x] Pricing Page with 3 tiers
+- [x] Error handling with proper API error messages (Fixed Jan 26, 2026)
 
 #### Styling (`/app/frontend/src/App.css`)
 - [x] Dark theme design
 - [x] Responsive layout
 - [x] Modern UI components
+
+### Bug Fixes (Jan 26, 2026)
+- [x] **CRITICAL FIX**: Error messages were showing "body stream already read" instead of actual API errors
+  - Root cause: fetch() Response body was being consumed by dev middleware
+  - Solution: Replaced fetch() with XMLHttpRequest in apiRequest helper function
+  - All error scenarios now display correct messages (login, registration, bot creation, exchange connection)
+
+---
+
+## Testing Status ✅
+- **Backend API**: 100% pass rate (19/19 tests)
+- **Frontend UI**: 100% (all pages and error scenarios working)
+- **Test files**: `/app/tests/test_backend_api.py`
+- **Test reports**: `/app/test_reports/iteration_3.json`
 
 ---
 
@@ -85,55 +100,6 @@ Build a crypto trading bot SaaS platform named "CryptoBot Pro" where users can s
 
 ---
 
-## Database Schema
-
-### users
-```json
-{
-  "_id": "uuid",
-  "email": "string",
-  "name": "string",
-  "password": "hashed",
-  "subscription_status": "trial|active|expired",
-  "subscription_plan": "trial|basic|pro|elite",
-  "bot_limit": "number",
-  "trial_ends": "datetime",
-  "created_at": "datetime"
-}
-```
-
-### bots
-```json
-{
-  "_id": "uuid",
-  "user_id": "string",
-  "name": "string",
-  "strategy": "grid|dca|trend",
-  "symbol": "string",
-  "investment": "number",
-  "config": "object",
-  "status": "active|paused|deleted",
-  "total_profit": "number",
-  "trades_count": "number",
-  "created_at": "datetime"
-}
-```
-
-### exchanges
-```json
-{
-  "_id": "uuid",
-  "user_id": "string",
-  "exchange": "string",
-  "api_key": "string",
-  "api_secret": "string",
-  "status": "active",
-  "connected_at": "datetime"
-}
-```
-
----
-
 ## Prioritized Backlog
 
 ### P0 - Critical (Must Have)
@@ -154,13 +120,6 @@ Build a crypto trading bot SaaS platform named "CryptoBot Pro" where users can s
 - [ ] Mobile app
 - [ ] Social trading (copy successful traders)
 - [ ] AI-powered strategy optimization
-
----
-
-## Testing Status
-- Backend API: 95% pass rate (18/19 tests)
-- Frontend UI: 100% (all pages functional)
-- Test file: `/app/tests/test_backend_api.py`
 
 ---
 
@@ -190,12 +149,16 @@ REACT_APP_BACKEND_URL=https://autotrader-crypto-16.preview.emergentagent.com
 │   └── .env              # Environment variables
 ├── frontend/
 │   ├── src/
-│   │   ├── App.js        # Main React app
+│   │   ├── App.js        # Main React app (with XMLHttpRequest apiRequest helper)
 │   │   ├── App.css       # Styles
 │   │   └── index.css     # Global styles
 │   └── .env              # Frontend config
 ├── tests/
 │   └── test_backend_api.py  # API tests
+├── test_reports/
+│   ├── iteration_1.json  # Initial tests
+│   ├── iteration_2.json  # Found error message bug
+│   └── iteration_3.json  # Bug fix verified
 └── memory/
     └── PRD.md            # This file
 ```
