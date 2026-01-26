@@ -10,23 +10,40 @@ import './App.css';
 
 const API_URL = process.env.REACT_APP_BACKEND_URL;
 
-// Helper function to handle API responses properly
-const apiRequest = async (url, options = {}) => {
-  const response = await fetch(url, options);
-  const clonedResponse = response.clone();
-  
-  let data;
-  try {
-    data = await clonedResponse.json();
-  } catch {
-    data = {};
-  }
-  
-  if (!response.ok) {
-    throw new Error(data.detail || data.message || `Request failed with status ${response.status}`);
-  }
-  
-  return data;
+// Helper function to handle API responses properly using XMLHttpRequest
+const apiRequest = (url, options = {}) => {
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open(options.method || 'GET', url, true);
+    
+    // Set headers
+    if (options.headers) {
+      Object.entries(options.headers).forEach(([key, value]) => {
+        xhr.setRequestHeader(key, value);
+      });
+    }
+    
+    xhr.onload = function() {
+      let data = {};
+      try {
+        data = JSON.parse(xhr.responseText);
+      } catch (e) {
+        data = { message: xhr.responseText };
+      }
+      
+      if (xhr.status >= 200 && xhr.status < 300) {
+        resolve(data);
+      } else {
+        reject(new Error(data.detail || data.message || `Request failed with status ${xhr.status}`));
+      }
+    };
+    
+    xhr.onerror = function() {
+      reject(new Error('Network error'));
+    };
+    
+    xhr.send(options.body || null);
+  });
 };
 
 // Auth Context
