@@ -976,7 +976,7 @@ const PricingPage = () => {
     
     setLoading(planId);
     try {
-      const res = await fetch(`${API_URL}/api/subscription/checkout`, {
+      const data = await apiRequest(`${API_URL}/api/subscription/checkout`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -987,10 +987,6 @@ const PricingPage = () => {
           origin_url: window.location.origin
         })
       });
-      
-      const text = await res.text();
-      const data = text ? JSON.parse(text) : {};
-      if (!res.ok) throw new Error(data.detail || 'Failed to create checkout');
       
       window.location.href = data.url;
     } catch (err) {
