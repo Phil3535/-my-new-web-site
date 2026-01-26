@@ -703,7 +703,7 @@ const CreateBotModal = ({ onClose, onCreated }) => {
     setLoading(true);
     
     try {
-      const res = await fetch(`${API_URL}/api/bots/create`, {
+      await apiRequest(`${API_URL}/api/bots/create`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -717,10 +717,6 @@ const CreateBotModal = ({ onClose, onCreated }) => {
           config: {}
         })
       });
-      
-      const text = await res.text();
-      const data = text ? JSON.parse(text) : {};
-      if (!res.ok) throw new Error(data.detail || 'Failed to create bot');
       
       onCreated();
       onClose();
