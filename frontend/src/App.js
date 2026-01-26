@@ -839,7 +839,7 @@ const ExchangePage = () => {
     setConnecting(true);
     
     try {
-      const res = await fetch(`${API_URL}/api/exchange/connect`, {
+      await apiRequest(`${API_URL}/api/exchange/connect`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -851,10 +851,6 @@ const ExchangePage = () => {
           api_secret: apiSecret
         })
       });
-      
-      const text = await res.text();
-      const data = text ? JSON.parse(text) : {};
-      if (!res.ok) throw new Error(data.detail || 'Connection failed');
       
       setApiKey('');
       setApiSecret('');
