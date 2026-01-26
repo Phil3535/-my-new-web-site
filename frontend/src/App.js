@@ -10,6 +10,25 @@ import './App.css';
 
 const API_URL = process.env.REACT_APP_BACKEND_URL;
 
+// Helper function to handle API responses properly
+const apiRequest = async (url, options = {}) => {
+  const response = await fetch(url, options);
+  const clonedResponse = response.clone();
+  
+  let data;
+  try {
+    data = await clonedResponse.json();
+  } catch {
+    data = {};
+  }
+  
+  if (!response.ok) {
+    throw new Error(data.detail || data.message || `Request failed with status ${response.status}`);
+  }
+  
+  return data;
+};
+
 // Auth Context
 const AuthContext = createContext();
 
