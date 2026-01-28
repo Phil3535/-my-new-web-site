@@ -1075,6 +1075,527 @@ const PricingPage = () => {
   );
 };
 
+// ============== WEB3 HUB PAGE ==============
+const Web3Page = () => {
+  const [protocols, setProtocols] = useState([]);
+  const [portfolio, setPortfolio] = useState(null);
+  const [wallets, setWallets] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [walletAddress, setWalletAddress] = useState('');
+  const [connecting, setConnecting] = useState(false);
+  const { token } = useAuth();
+
+  useEffect(() => {
+    fetchData();
+  }, []);
+
+  const fetchData = async () => {
+    try {
+      const [protocolsRes, portfolioRes, walletsRes] = await Promise.all([
+        fetch(`${API_URL}/api/web3/protocols`, { headers: { Authorization: `Bearer ${token}` } }),
+        fetch(`${API_URL}/api/web3/portfolio`, { headers: { Authorization: `Bearer ${token}` } }),
+        fetch(`${API_URL}/api/web3/wallet/status`, { headers: { Authorization: `Bearer ${token}` } })
+      ]);
+      
+      if (protocolsRes.ok) setProtocols((await protocolsRes.json()).protocols);
+      if (portfolioRes.ok) setPortfolio(await portfolioRes.json());
+      if (walletsRes.ok) setWallets((await walletsRes.json()).wallets);
+    } catch (err) {
+      console.error('Fetch error:', err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const connectWallet = async () => {
+    if (!walletAddress) return;
+    setConnecting(true);
+    try {
+      await apiRequest(`${API_URL}/api/web3/wallet/connect`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ address: walletAddress, chain: 'ethereum' })
+      });
+      setWalletAddress('');
+      fetchData();
+    } catch (err) {
+      alert(err.message);
+    } finally {
+      setConnecting(false);
+    }
+  };
+
+  if (loading) return <div className="loading"><Loader2 className="animate-spin" size={32} /></div>;
+
+  return (
+    <div className="web3-page" data-testid="web3-page">
+      <div className="page-header">
+        <h2>Web3 Hub</h2>
+        <div className="wallet-connect-inline">
+          <input
+            type="text"
+            placeholder="Enter wallet address (0x...)"
+            value={walletAddress}
+            onChange={(e) => setWalletAddress(e.target.value)}
+            data-testid="wallet-address-input"
+          />
+          <button className="btn-primary" onClick={connectWallet} disabled={connecting}>
+            {connecting ? <Loader2 className="animate-spin" size={18} /> : <><Link2 size={18} /> Connect</>}
+          </button>
+        </div>
+      </div>
+
+      {wallets.length > 0 && (
+        <div className="connected-wallets">
+          {wallets.map((w, i) => (
+            <div key={i} className="wallet-badge">
+              <Wallet size={14} />
+              <span>{w.address.slice(0, 6)}...{w.address.slice(-4)}</span>
+              <span className="chain-badge">{w.chain}</span>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {portfolio && (
+        <div className="portfolio-summary">
+          <div className="summary-card highlight">
+            <span className="label">Total DeFi Value</span>
+            <span className="value">${portfolio.total_value?.toLocaleString()}</span>
+          </div>
+          <div className="summary-card">
+            <span className="label">Total Earned</span>
+            <span className="value positive">+${portfolio.total_earned?.toLocaleString()}</span>
+          </div>
+        </div>
+      )}
+
+      {portfolio?.positions && (
+        <div className="section">
+          <h3>Your DeFi Positions</h3>
+          <div className="positions-grid">
+            {portfolio.positions.map((pos, i) => (
+              <div key={i} className="position-card">
+                <div className="position-header">
+                  <span className="protocol">{pos.protocol}</span>
+                  <span className="apy">{pos.apy}% APY</span>
+                </div>
+                <div className="position-details">
+                  <div className="detail"><span>Asset</span><span>{pos.asset}</span></div>
+                  <div className="detail"><span>Deposited</span><span>${pos.deposited.toLocaleString()}</span></div>
+                  <div className="detail"><span>Earned</span><span className="positive">+${pos.earned.toFixed(2)}</span></div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      <div className="section">
+        <h3>Top DeFi Protocols</h3>
+        <div className="protocols-grid">
+          {protocols.map((protocol) => (
+            <div key={protocol.id} className="protocol-card" data-testid={`protocol-${protocol.id}`}>
+              <div className="protocol-icon">{protocol.logo}</div>
+              <div className="protocol-info">
+                <h4>{protocol.name}</h4>
+                <span className="chain-tag">{protocol.chain}</span>
+              </div>
+              <div className="protocol-stats">
+                <div className="stat"><span>TVL</span><span>${(protocol.tvl / 1e9).toFixed(2)}B</span></div>
+                <div className="stat"><span>APY</span><span className="highlight">{protocol.apy}%</span></div>
+              </div>
+              <span className="category-badge">{protocol.category}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+};
+
+// ============== NFT GALLERY PAGE ==============
+const NFTPage = () => {
+  const [collections, setCollections] = useState([]);
+  const [portfolio, setPortfolio] = useState(null);
+  const [marketStats, setMarketStats] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const { token } = useAuth();
+
+  useEffect(() => {
+    fetchData();
+  }, []);
+
+  const fetchData = async () => {
+    try {
+      const [collectionsRes, portfolioRes, statsRes] = await Promise.all([
+        fetch(`${API_URL}/api/nft/trending`, { headers: { Authorization: `Bearer ${token}` } }),
+        fetch(`${API_URL}/api/nft/portfolio`, { headers: { Authorization: `Bearer ${token}` } }),
+        fetch(`${API_URL}/api/nft/market-stats`, { headers: { Authorization: `Bearer ${token}` } })
+      ]);
+      
+      if (collectionsRes.ok) setCollections((await collectionsRes.json()).collections);
+      if (portfolioRes.ok) setPortfolio(await portfolioRes.json());
+      if (statsRes.ok) setMarketStats(await statsRes.json());
+    } catch (err) {
+      console.error('Fetch error:', err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  if (loading) return <div className="loading"><Loader2 className="animate-spin" size={32} /></div>;
+
+  return (
+    <div className="nft-page" data-testid="nft-page">
+      <div className="page-header">
+        <h2>NFT Gallery</h2>
+      </div>
+
+      {marketStats && (
+        <div className="market-stats-bar">
+          <div className="market-stat">
+            <span className="label">24h Volume</span>
+            <span className="value">{marketStats.total_volume_24h.toLocaleString()} ETH</span>
+          </div>
+          <div className="market-stat">
+            <span className="label">24h Sales</span>
+            <span className="value">{marketStats.total_sales_24h.toLocaleString()}</span>
+          </div>
+          <div className="market-stat">
+            <span className="label">Avg Price</span>
+            <span className="value">{marketStats.avg_sale_price} ETH</span>
+          </div>
+          <div className="market-stat">
+            <span className="label">Market</span>
+            <span className={`value trend ${marketStats.market_trend}`}>{marketStats.market_trend}</span>
+          </div>
+        </div>
+      )}
+
+      {portfolio && (
+        <div className="section">
+          <h3>Your NFTs ({portfolio.total_nfts})</h3>
+          <div className="nft-portfolio-value">
+            <span>Portfolio Value:</span>
+            <span className="value">{portfolio.total_value} ETH</span>
+          </div>
+          <div className="nfts-grid">
+            {portfolio.nfts?.map((nft, i) => (
+              <div key={i} className="nft-card owned">
+                <div className="nft-image">{nft.image}</div>
+                <div className="nft-info">
+                  <h4>{nft.collection}</h4>
+                  <span className="token-id">{nft.token_id}</span>
+                </div>
+                <div className="nft-stats">
+                  <div className="stat"><span>Floor</span><span>{nft.floor} ETH</span></div>
+                  <div className="stat"><span>Rarity</span><span>#{nft.rarity_rank}</span></div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      <div className="section">
+        <h3>Trending Collections</h3>
+        <div className="collections-table">
+          <div className="table-header">
+            <span>Collection</span>
+            <span>Floor</span>
+            <span>24h Volume</span>
+            <span>Items</span>
+            <span>Owners</span>
+          </div>
+          {collections.map((col, i) => (
+            <div key={col.id} className="table-row" data-testid={`collection-${col.id}`}>
+              <div className="collection-info">
+                <span className="rank">#{i + 1}</span>
+                <span className="icon">{col.image}</span>
+                <span className="name">{col.name}</span>
+                <span className="chain-badge small">{col.chain}</span>
+              </div>
+              <span className="floor">{col.floor} ETH</span>
+              <span className="volume">{col.volume_24h} ETH</span>
+              <span>{col.items.toLocaleString()}</span>
+              <span>{col.owners.toLocaleString()}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+};
+
+// ============== GAMEFI PAGE ==============
+const GameFiPage = () => {
+  const [projects, setProjects] = useState([]);
+  const [earnings, setEarnings] = useState(null);
+  const [leaderboard, setLeaderboard] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const { token } = useAuth();
+
+  useEffect(() => {
+    fetchData();
+  }, []);
+
+  const fetchData = async () => {
+    try {
+      const [projectsRes, earningsRes, leaderboardRes] = await Promise.all([
+        fetch(`${API_URL}/api/gamefi/projects`, { headers: { Authorization: `Bearer ${token}` } }),
+        fetch(`${API_URL}/api/gamefi/earnings`, { headers: { Authorization: `Bearer ${token}` } }),
+        fetch(`${API_URL}/api/gamefi/leaderboard`, { headers: { Authorization: `Bearer ${token}` } })
+      ]);
+      
+      if (projectsRes.ok) setProjects((await projectsRes.json()).projects);
+      if (earningsRes.ok) setEarnings(await earningsRes.json());
+      if (leaderboardRes.ok) setLeaderboard(await leaderboardRes.json());
+    } catch (err) {
+      console.error('Fetch error:', err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  if (loading) return <div className="loading"><Loader2 className="animate-spin" size={32} /></div>;
+
+  return (
+    <div className="gamefi-page" data-testid="gamefi-page">
+      <div className="page-header">
+        <h2>GameFi Center</h2>
+      </div>
+
+      {earnings && (
+        <div className="earnings-summary">
+          <div className="summary-card highlight">
+            <Coins size={24} />
+            <div>
+              <span className="label">Total Earnings</span>
+              <span className="value">${earnings.total_earnings_usd?.toLocaleString()}</span>
+            </div>
+          </div>
+          <div className="summary-card">
+            <Clock size={24} />
+            <div>
+              <span className="label">Time Played</span>
+              <span className="value">{earnings.total_hours}h</span>
+            </div>
+          </div>
+          {leaderboard && (
+            <div className="summary-card">
+              <Trophy size={24} />
+              <div>
+                <span className="label">Your Rank</span>
+                <span className="value">#{leaderboard.user_rank}</span>
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+
+      {earnings?.games && (
+        <div className="section">
+          <h3>Your Gaming Earnings</h3>
+          <div className="earnings-grid">
+            {earnings.games.map((game, i) => (
+              <div key={i} className="earnings-card">
+                <div className="game-header">
+                  <span className="game-name">{game.game}</span>
+                  <span className="token-badge">{game.token}</span>
+                </div>
+                <div className="game-stats">
+                  <div className="stat"><span>Earned</span><span>{game.earned.toLocaleString()} {game.token}</span></div>
+                  <div className="stat"><span>Value</span><span className="positive">${game.value_usd.toFixed(2)}</span></div>
+                  <div className="stat"><span>Hours</span><span>{game.hours_played}h</span></div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      <div className="section">
+        <h3>Top GameFi Projects</h3>
+        <div className="gamefi-grid">
+          {projects.map((project) => (
+            <div key={project.id} className="gamefi-card" data-testid={`gamefi-${project.id}`}>
+              <div className="project-header">
+                <span className="logo">{project.logo}</span>
+                <div className="project-info">
+                  <h4>{project.name}</h4>
+                  <span className="category-badge">{project.category}</span>
+                </div>
+              </div>
+              <div className="project-token">
+                <span className="token">{project.token}</span>
+                <span className="price">${project.price}</span>
+              </div>
+              <div className="project-stats">
+                <div className="stat"><span>Market Cap</span><span>${(project.market_cap / 1e6).toFixed(0)}M</span></div>
+                <div className="stat"><span>24h Players</span><span>{(project.players_24h / 1000).toFixed(0)}K</span></div>
+                <div className="stat"><span>Avg Earnings</span><span className="positive">${project.earnings_avg}/day</span></div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {leaderboard && (
+        <div className="section">
+          <h3>Top Earners Leaderboard</h3>
+          <div className="leaderboard">
+            {leaderboard.leaderboard.map((entry) => (
+              <div key={entry.rank} className={`leaderboard-row ${entry.rank <= 3 ? 'top-3' : ''}`}>
+                <span className={`rank rank-${entry.rank}`}>#{entry.rank}</span>
+                <span className="player">{entry.player}</span>
+                <span className="top-game">{entry.top_game}</span>
+                <span className="earnings">${entry.earnings_usd.toLocaleString()}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
+
+// ============== RWA PAGE ==============
+const RWAPage = () => {
+  const [assets, setAssets] = useState([]);
+  const [portfolio, setPortfolio] = useState(null);
+  const [marketOverview, setMarketOverview] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [selectedCategory, setSelectedCategory] = useState('all');
+  const { token } = useAuth();
+
+  useEffect(() => {
+    fetchData();
+  }, []);
+
+  const fetchData = async () => {
+    try {
+      const [assetsRes, portfolioRes, overviewRes] = await Promise.all([
+        fetch(`${API_URL}/api/rwa/assets`, { headers: { Authorization: `Bearer ${token}` } }),
+        fetch(`${API_URL}/api/rwa/portfolio`, { headers: { Authorization: `Bearer ${token}` } }),
+        fetch(`${API_URL}/api/rwa/market-overview`, { headers: { Authorization: `Bearer ${token}` } })
+      ]);
+      
+      if (assetsRes.ok) setAssets((await assetsRes.json()).assets);
+      if (portfolioRes.ok) setPortfolio(await portfolioRes.json());
+      if (overviewRes.ok) setMarketOverview(await overviewRes.json());
+    } catch (err) {
+      console.error('Fetch error:', err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const filteredAssets = selectedCategory === 'all' 
+    ? assets 
+    : assets.filter(a => a.type === selectedCategory);
+
+  if (loading) return <div className="loading"><Loader2 className="animate-spin" size={32} /></div>;
+
+  return (
+    <div className="rwa-page" data-testid="rwa-page">
+      <div className="page-header">
+        <h2>Real World Assets</h2>
+      </div>
+
+      {marketOverview && (
+        <div className="market-overview">
+          <div className="overview-stat">
+            <span className="label">Total Market Cap</span>
+            <span className="value">${(marketOverview.total_market_cap / 1e9).toFixed(2)}B</span>
+          </div>
+          <div className="overview-stat">
+            <span className="label">Total Assets</span>
+            <span className="value">{marketOverview.total_assets}</span>
+          </div>
+          <div className="overview-stat">
+            <span className="label">Avg Yield</span>
+            <span className="value highlight">{marketOverview.avg_yield}%</span>
+          </div>
+        </div>
+      )}
+
+      {portfolio && (
+        <div className="portfolio-section">
+          <h3>Your RWA Portfolio</h3>
+          <div className="portfolio-stats">
+            <div className="stat-card">
+              <span className="label">Total Value</span>
+              <span className="value">${portfolio.total_value?.toLocaleString()}</span>
+            </div>
+            <div className="stat-card">
+              <span className="label">Yield Earned</span>
+              <span className="value positive">+${portfolio.total_yield?.toLocaleString()}</span>
+            </div>
+          </div>
+          <div className="holdings-grid">
+            {portfolio.holdings?.map((holding, i) => (
+              <div key={i} className="holding-card">
+                <span className="icon">{holding.icon}</span>
+                <div className="holding-info">
+                  <h4>{holding.asset}</h4>
+                  <span className="tokens">{holding.tokens} tokens</span>
+                </div>
+                <div className="holding-value">
+                  <span className="value">${holding.value.toLocaleString()}</span>
+                  <span className="yield">+${holding.yield_earned.toFixed(2)}</span>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      <div className="section">
+        <div className="section-header">
+          <h3>Available Assets</h3>
+          <div className="category-filters">
+            <button 
+              className={selectedCategory === 'all' ? 'active' : ''} 
+              onClick={() => setSelectedCategory('all')}
+            >All</button>
+            {marketOverview?.categories?.map(cat => (
+              <button 
+                key={cat.name}
+                className={selectedCategory === cat.name ? 'active' : ''} 
+                onClick={() => setSelectedCategory(cat.name)}
+              >{cat.name}</button>
+            ))}
+          </div>
+        </div>
+        <div className="assets-grid">
+          {filteredAssets.map((asset) => (
+            <div key={asset.id} className="asset-card" data-testid={`rwa-${asset.id}`}>
+              <div className="asset-header">
+                <span className="icon">{asset.icon}</span>
+                <div className="asset-info">
+                  <h4>{asset.name}</h4>
+                  <span className="type-badge">{asset.type}</span>
+                </div>
+              </div>
+              <div className="asset-token">
+                <span className="token">${asset.token}</span>
+                <span className="price">${asset.price}</span>
+              </div>
+              <div className="asset-stats">
+                <div className="stat"><span>Yield</span><span className="highlight">{asset.yield}%</span></div>
+                <div className="stat"><span>Min Investment</span><span>${asset.min_investment}</span></div>
+                <div className="stat"><span>Total Value</span><span>${(asset.total_value / 1e6).toFixed(0)}M</span></div>
+              </div>
+              <button className="btn-primary btn-sm">Invest <ExternalLink size={14} /></button>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+};
+
 // App Component
 function App() {
   return (
@@ -1098,6 +1619,26 @@ function App() {
           <Route path="/exchange" element={
             <ProtectedRoute>
               <DashboardLayout><ExchangePage /></DashboardLayout>
+            </ProtectedRoute>
+          } />
+          <Route path="/web3" element={
+            <ProtectedRoute>
+              <DashboardLayout><Web3Page /></DashboardLayout>
+            </ProtectedRoute>
+          } />
+          <Route path="/nft" element={
+            <ProtectedRoute>
+              <DashboardLayout><NFTPage /></DashboardLayout>
+            </ProtectedRoute>
+          } />
+          <Route path="/gamefi" element={
+            <ProtectedRoute>
+              <DashboardLayout><GameFiPage /></DashboardLayout>
+            </ProtectedRoute>
+          } />
+          <Route path="/rwa" element={
+            <ProtectedRoute>
+              <DashboardLayout><RWAPage /></DashboardLayout>
             </ProtectedRoute>
           } />
         </Routes>
