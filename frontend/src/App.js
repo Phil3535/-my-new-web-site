@@ -1077,6 +1077,190 @@ const PricingPage = () => {
   );
 };
 
+// ============== PORTFOLIO AGGREGATOR PAGE ==============
+const PortfolioPage = () => {
+  const [data, setData] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const { token } = useAuth();
+
+  useEffect(() => {
+    fetchPortfolio();
+  }, []);
+
+  const fetchPortfolio = async () => {
+    try {
+      const res = await fetch(`${API_URL}/api/portfolio/aggregate`, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      if (res.ok) {
+        setData(await res.json());
+      }
+    } catch (err) {
+      console.error('Portfolio fetch error:', err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  if (loading) return <div className="loading"><Loader2 className="animate-spin" size={32} /></div>;
+
+  const maxValue = data ? Math.max(...data.breakdown.map(b => b.value)) : 0;
+
+  return (
+    <div className="portfolio-page" data-testid="portfolio-page">
+      <div className="page-header">
+        <h2>Portfolio Overview</h2>
+        <span className="subtitle">Your complete crypto wealth at a glance</span>
+      </div>
+
+      {/* Total Value Card */}
+      <div className="total-value-card">
+        <div className="total-value-main">
+          <span className="label">Total Portfolio Value</span>
+          <span className="value">${data?.total_value?.toLocaleString()}</span>
+          <div className={`change ${data?.profit_percent >= 0 ? 'positive' : 'negative'}`}>
+            {data?.profit_percent >= 0 ? <ArrowUpRight size={18} /> : <ArrowDownRight size={18} />}
+            <span>${data?.total_profit?.toLocaleString()}</span>
+            <span>({data?.profit_percent}%)</span>
+          </div>
+        </div>
+        <div className="total-value-chart">
+          {data?.performance_history?.map((point, i) => (
+            <div 
+              key={i} 
+              className="chart-bar" 
+              style={{ height: `${(point.value / data.total_value) * 100}%` }}
+              title={`${point.date}: $${point.value.toLocaleString()}`}
+            />
+          ))}
+        </div>
+      </div>
+
+      {/* Quick Stats */}
+      <div className="quick-stats">
+        <div className="quick-stat">
+          <Bot size={20} />
+          <span className="stat-value">{data?.summary?.active_bots || 0}</span>
+          <span className="stat-label">Active Bots</span>
+        </div>
+        <div className="quick-stat">
+          <Globe size={20} />
+          <span className="stat-value">{data?.summary?.defi_positions || 0}</span>
+          <span className="stat-label">DeFi Positions</span>
+        </div>
+        <div className="quick-stat">
+          <Image size={20} />
+          <span className="stat-value">{data?.summary?.nft_owned || 0}</span>
+          <span className="stat-label">NFTs Owned</span>
+        </div>
+        <div className="quick-stat">
+          <Gamepad2 size={20} />
+          <span className="stat-value">{data?.summary?.games_played || 0}</span>
+          <span className="stat-label">Games Active</span>
+        </div>
+        <div className="quick-stat">
+          <Building2 size={20} />
+          <span className="stat-value">{data?.summary?.rwa_holdings || 0}</span>
+          <span className="stat-label">RWA Holdings</span>
+        </div>
+      </div>
+
+      {/* Portfolio Breakdown */}
+      <div className="section">
+        <h3><Layers size={20} /> Portfolio Breakdown</h3>
+        <div className="breakdown-grid">
+          {data?.breakdown?.map((item, i) => (
+            <div key={i} className="breakdown-card" style={{ borderLeftColor: item.color }}>
+              <div className="breakdown-header">
+                <span className="icon">{item.icon}</span>
+                <div className="info">
+                  <span className="category">{item.category}</span>
+                  <span className="items">{item.items} {item.items === 1 ? 'item' : 'items'}</span>
+                </div>
+              </div>
+              <div className="breakdown-value">
+                <span className="value">${item.value.toLocaleString()}</span>
+                {item.profit > 0 && (
+                  <span className="profit">+${item.profit.toLocaleString()}</span>
+                )}
+              </div>
+              <div className="breakdown-bar">
+                <div 
+                  className="bar-fill" 
+                  style={{ 
+                    width: `${(item.value / maxValue) * 100}%`,
+                    backgroundColor: item.color 
+                  }} 
+                />
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Allocation Pie */}
+      <div className="allocation-section">
+        <h3><PieChart size={20} /> Asset Allocation</h3>
+        <div className="allocation-visual">
+          <div className="pie-chart">
+            {data?.breakdown?.map((item, i) => {
+              const percentage = (item.value / data.total_value) * 100;
+              const rotation = data.breakdown.slice(0, i).reduce((acc, b) => acc + (b.value / data.total_value) * 360, 0);
+              return (
+                <div 
+                  key={i}
+                  className="pie-segment"
+                  style={{
+                    '--percentage': percentage,
+                    '--rotation': rotation,
+                    '--color': item.color
+                  }}
+                />
+              );
+            })}
+            <div className="pie-center">
+              <span className="pie-total">${(data?.total_value / 1000).toFixed(1)}K</span>
+              <span className="pie-label">Total</span>
+            </div>
+          </div>
+          <div className="allocation-legend">
+            {data?.breakdown?.map((item, i) => (
+              <div key={i} className="legend-item">
+                <span className="legend-color" style={{ backgroundColor: item.color }} />
+                <span className="legend-name">{item.category}</span>
+                <span className="legend-percent">{((item.value / data.total_value) * 100).toFixed(1)}%</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {/* Recent Activity */}
+      <div className="section">
+        <h3><Activity size={20} /> Recent Activity</h3>
+        <div className="activity-list">
+          {data?.recent_activity?.map((activity, i) => (
+            <div key={i} className="activity-item">
+              <div className={`activity-icon ${activity.type}`}>
+                {activity.type === 'defi_yield' && <Globe size={16} />}
+                {activity.type === 'bot_trade' && <Bot size={16} />}
+                {activity.type === 'nft_sale' && <Image size={16} />}
+                {activity.type === 'gamefi' && <Gamepad2 size={16} />}
+                {activity.type === 'rwa_dividend' && <Building2 size={16} />}
+              </div>
+              <div className="activity-info">
+                <span className="activity-desc">{activity.description}</span>
+                <span className="activity-time">{activity.time}</span>
+              </div>
+              <span className="activity-value">+${activity.value.toLocaleString()}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+};
+
 // ============== WEB3 HUB PAGE ==============
 const Web3Page = () => {
   const [protocols, setProtocols] = useState([]);
