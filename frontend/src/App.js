@@ -426,6 +426,8 @@ const DashboardLayout = ({ children }) => {
     { path: '/rwa', icon: Building2, label: 'RWA Assets' },
     { path: '/learn', icon: GraduationCap, label: 'Learn' },
     { path: '/referral', icon: Gift, label: 'Referrals' },
+    { path: '/admin', icon: LayoutDashboard, label: 'Admin' },
+    { path: '/settings', icon: Settings, label: 'Settings' },
   ];
 
   const handleLogout = () => {
