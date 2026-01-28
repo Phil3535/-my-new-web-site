@@ -1797,6 +1797,11 @@ function App() {
               <DashboardLayout><DashboardPage /></DashboardLayout>
             </ProtectedRoute>
           } />
+          <Route path="/portfolio" element={
+            <ProtectedRoute>
+              <DashboardLayout><PortfolioPage /></DashboardLayout>
+            </ProtectedRoute>
+          } />
           <Route path="/bots" element={
             <ProtectedRoute>
               <DashboardLayout><BotsPage /></DashboardLayout>
