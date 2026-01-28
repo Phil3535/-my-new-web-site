@@ -482,12 +482,26 @@ const DashboardLayout = ({ children }) => {
             <Menu size={24} />
           </button>
           <h1>{navItems.find(i => i.path === location.pathname)?.label || 'Dashboard'}</h1>
+          <div className="header-actions">
+            <ThemeToggle />
+          </div>
         </header>
         <div className="content-area">
           {children}
         </div>
       </main>
     </div>
+  );
+};
+
+// Theme Toggle Component
+const ThemeToggle = () => {
+  const { theme, toggleTheme } = useTheme();
+  
+  return (
+    <button className="theme-toggle" onClick={toggleTheme} data-testid="theme-toggle">
+      {theme === 'dark' ? <Sun size={20} /> : <Moon size={20} />}
+    </button>
   );
 };
 
