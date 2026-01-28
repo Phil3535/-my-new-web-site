@@ -1790,6 +1790,539 @@ const RWAPage = () => {
   );
 };
 
+// ============== WHALE TRACKER PAGE ==============
+const WhaleTrackerPage = () => {
+  const [movements, setMovements] = useState([]);
+  const [stats, setStats] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const { token } = useAuth();
+
+  useEffect(() => { fetchData(); }, []);
+
+  const fetchData = async () => {
+    try {
+      const res = await fetch(`${API_URL}/api/whale/movements`, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      if (res.ok) {
+        const data = await res.json();
+        setMovements(data.movements);
+        setStats(data.stats);
+      }
+    } catch (err) { console.error(err); }
+    finally { setLoading(false); }
+  };
+
+  if (loading) return <div className="loading"><Loader2 className="animate-spin" size={32} /></div>;
+
+  return (
+    <div className="whale-page" data-testid="whale-page">
+      <div className="page-header"><h2>🐋 Whale Tracker</h2></div>
+      
+      {stats && (
+        <div className="whale-stats">
+          <div className="whale-stat"><span className="label">24h Volume</span><span className="value">${(stats.total_volume_24h / 1e6).toFixed(0)}M</span></div>
+          <div className="whale-stat buy"><span className="label">Buy Volume</span><span className="value">${(stats.buy_volume / 1e6).toFixed(0)}M</span></div>
+          <div className="whale-stat sell"><span className="label">Sell Volume</span><span className="value">${(stats.sell_volume / 1e6).toFixed(0)}M</span></div>
+          <div className="whale-stat"><span className="label">Most Active</span><span className="value">{stats.most_active_token}</span></div>
+        </div>
+      )}
+
+      <div className="movements-list">
+        {movements.map((m) => (
+          <div key={m.id} className={`movement-card ${m.action}`}>
+            <div className="movement-icon">{m.action === 'buy' ? '🟢' : m.action === 'sell' ? '🔴' : '🔵'}</div>
+            <div className="movement-info">
+              <div className="movement-header">
+                <span className="wallet">{m.wallet}</span>
+                <span className="label-tag">{m.label}</span>
+              </div>
+              <div className="movement-details">
+                <span className={`action ${m.action}`}>{m.action.toUpperCase()}</span>
+                <span className="amount">{m.amount.toLocaleString()} {m.token}</span>
+                <span className="exchange">on {m.exchange}</span>
+              </div>
+            </div>
+            <div className="movement-value">
+              <span className="usd">${(m.value_usd / 1e6).toFixed(1)}M</span>
+              <span className="time">{m.time}</span>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+};
+
+// ============== NEWS FEED PAGE ==============
+const NewsFeedPage = () => {
+  const [news, setNews] = useState([]);
+  const [sentiment, setSentiment] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const { token } = useAuth();
+
+  useEffect(() => { fetchData(); }, []);
+
+  const fetchData = async () => {
+    try {
+      const res = await fetch(`${API_URL}/api/news/feed`, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      if (res.ok) {
+        const data = await res.json();
+        setNews(data.news);
+        setSentiment(data.overall_sentiment);
+      }
+    } catch (err) { console.error(err); }
+    finally { setLoading(false); }
+  };
+
+  if (loading) return <div className="loading"><Loader2 className="animate-spin" size={32} /></div>;
+
+  return (
+    <div className="news-page" data-testid="news-page">
+      <div className="page-header"><h2>📰 AI News Feed</h2></div>
+      
+      {sentiment && (
+        <div className="sentiment-bar">
+          <div className="sentiment-label">
+            <Flame size={20} />
+            <span>Market Sentiment:</span>
+            <span className={`sentiment-value ${sentiment.score > 0 ? 'bullish' : 'bearish'}`}>{sentiment.label}</span>
+          </div>
+          <div className="sentiment-counts">
+            <span className="bullish">🟢 {sentiment.bullish_count} Bullish</span>
+            <span className="bearish">🔴 {sentiment.bearish_count} Bearish</span>
+            <span className="neutral">⚪ {sentiment.neutral_count} Neutral</span>
+          </div>
+        </div>
+      )}
+
+      <div className="news-grid">
+        {news.map((article) => (
+          <div key={article.id} className="news-card">
+            <div className="news-header">
+              <span className="category-tag">{article.category}</span>
+              <span className={`sentiment-badge ${article.sentiment}`}>
+                {article.sentiment === 'bullish' ? '🟢' : article.sentiment === 'bearish' ? '🔴' : '⚪'}
+                {(article.score * 100).toFixed(0)}%
+              </span>
+            </div>
+            <h3>{article.title}</h3>
+            <div className="news-footer">
+              <span className="source">{article.source}</span>
+              <span className="time">{article.time}</span>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+};
+
+// ============== FEAR & GREED PAGE ==============
+const FearGreedPage = () => {
+  const [data, setData] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const { token } = useAuth();
+
+  useEffect(() => { fetchData(); }, []);
+
+  const fetchData = async () => {
+    try {
+      const res = await fetch(`${API_URL}/api/market/fear-greed`, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      if (res.ok) setData(await res.json());
+    } catch (err) { console.error(err); }
+    finally { setLoading(false); }
+  };
+
+  if (loading) return <div className="loading"><Loader2 className="animate-spin" size={32} /></div>;
+
+  const getGaugeColor = (value) => {
+    if (value < 20) return '#ef4444';
+    if (value < 40) return '#f97316';
+    if (value < 60) return '#eab308';
+    if (value < 80) return '#84cc16';
+    return '#22c55e';
+  };
+
+  return (
+    <div className="fear-greed-page" data-testid="fear-greed-page">
+      <div className="page-header"><h2>📊 Fear & Greed Index</h2></div>
+      
+      <div className="gauge-section">
+        <div className="gauge-container">
+          <div className="gauge" style={{ '--value': data?.current?.value, '--color': getGaugeColor(data?.current?.value) }}>
+            <div className="gauge-fill"></div>
+            <div className="gauge-center">
+              <span className="gauge-value">{data?.current?.value}</span>
+              <span className="gauge-label">{data?.current?.label}</span>
+            </div>
+          </div>
+          <div className="gauge-labels">
+            <span>Extreme Fear</span>
+            <span>Fear</span>
+            <span>Neutral</span>
+            <span>Greed</span>
+            <span>Extreme Greed</span>
+          </div>
+        </div>
+        <p className="gauge-description">{data?.current?.description}</p>
+      </div>
+
+      <div className="section">
+        <h3>Contributing Factors</h3>
+        <div className="factors-grid">
+          {data?.factors?.map((factor, i) => (
+            <div key={i} className="factor-card">
+              <span className="factor-name">{factor.name}</span>
+              <div className="factor-bar">
+                <div className="factor-fill" style={{ width: `${factor.value}%`, background: getGaugeColor(factor.value) }}></div>
+              </div>
+              <span className="factor-value">{factor.value}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div className="section">
+        <h3>30-Day History</h3>
+        <div className="history-chart">
+          {data?.history?.map((point, i) => (
+            <div key={i} className="history-bar" style={{ height: `${point.value}%`, background: getGaugeColor(point.value) }} title={`${point.date}: ${point.value}`}></div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+};
+
+// ============== SOCIAL/COPY TRADING PAGE ==============
+const SocialTradingPage = () => {
+  const [traders, setTraders] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const { token } = useAuth();
+
+  useEffect(() => { fetchData(); }, []);
+
+  const fetchData = async () => {
+    try {
+      const res = await fetch(`${API_URL}/api/social/top-traders`, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      if (res.ok) setTraders((await res.json()).traders);
+    } catch (err) { console.error(err); }
+    finally { setLoading(false); }
+  };
+
+  if (loading) return <div className="loading"><Loader2 className="animate-spin" size={32} /></div>;
+
+  return (
+    <div className="social-page" data-testid="social-page">
+      <div className="page-header"><h2>👥 Copy Trading</h2></div>
+      
+      <div className="traders-grid">
+        {traders.map((trader) => (
+          <div key={trader.id} className="trader-card">
+            <div className="trader-header">
+              <span className="trader-avatar">{trader.avatar}</span>
+              <div className="trader-info">
+                <span className="trader-name">{trader.username} {trader.verified && <Star size={14} className="verified" />}</span>
+                <span className="trader-strategy">{trader.strategy}</span>
+              </div>
+            </div>
+            <div className="trader-stats">
+              <div className="stat"><span className="label">30d ROI</span><span className="value positive">+{trader.roi_30d}%</span></div>
+              <div className="stat"><span className="label">All-time</span><span className="value positive">+{trader.roi_all}%</span></div>
+              <div className="stat"><span className="label">Win Rate</span><span className="value">{trader.win_rate}%</span></div>
+              <div className="stat"><span className="label">Followers</span><span className="value">{(trader.followers / 1000).toFixed(1)}K</span></div>
+            </div>
+            <button className="btn-primary btn-block"><Copy size={16} /> Copy Trader</button>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+};
+
+// ============== TAX CALCULATOR PAGE ==============
+const TaxCalculatorPage = () => {
+  const [taxData, setTaxData] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const { token } = useAuth();
+
+  useEffect(() => { fetchData(); }, []);
+
+  const fetchData = async () => {
+    try {
+      const res = await fetch(`${API_URL}/api/tax/summary`, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      if (res.ok) setTaxData(await res.json());
+    } catch (err) { console.error(err); }
+    finally { setLoading(false); }
+  };
+
+  if (loading) return <div className="loading"><Loader2 className="animate-spin" size={32} /></div>;
+
+  return (
+    <div className="tax-page" data-testid="tax-page">
+      <div className="page-header">
+        <h2>💰 Tax Calculator</h2>
+        <button className="btn-primary"><ExternalLink size={16} /> Export Report</button>
+      </div>
+      
+      <div className="tax-summary">
+        <div className="tax-card highlight">
+          <span className="label">Net Capital Gain</span>
+          <span className="value">${taxData?.net_gain?.toLocaleString()}</span>
+        </div>
+        <div className="tax-card">
+          <span className="label">Estimated Tax</span>
+          <span className="value negative">${taxData?.estimated_tax?.toLocaleString()}</span>
+        </div>
+        <div className="tax-card">
+          <span className="label">Short-term Gains</span>
+          <span className="value">${taxData?.short_term_gains?.toLocaleString()}</span>
+        </div>
+        <div className="tax-card">
+          <span className="label">Long-term Gains</span>
+          <span className="value">${taxData?.long_term_gains?.toLocaleString()}</span>
+        </div>
+      </div>
+
+      <div className="section">
+        <h3>Transaction History</h3>
+        <div className="transactions-table">
+          <div className="table-header">
+            <span>Date</span><span>Asset</span><span>Amount</span><span>Proceeds</span><span>Cost Basis</span><span>Gain/Loss</span><span>Term</span>
+          </div>
+          {taxData?.transactions?.map((tx, i) => (
+            <div key={i} className="table-row">
+              <span>{tx.date}</span>
+              <span>{tx.asset}</span>
+              <span>{tx.amount}</span>
+              <span>${tx.proceeds.toLocaleString()}</span>
+              <span>${tx.cost_basis.toLocaleString()}</span>
+              <span className={tx.gain >= 0 ? 'positive' : 'negative'}>${tx.gain.toLocaleString()}</span>
+              <span className="term-badge">{tx.term}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+};
+
+// ============== ALERTS PAGE ==============
+const AlertsPage = () => {
+  const [alerts, setAlerts] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [showCreate, setShowCreate] = useState(false);
+  const { token } = useAuth();
+
+  useEffect(() => { fetchData(); }, []);
+
+  const fetchData = async () => {
+    try {
+      const res = await fetch(`${API_URL}/api/alerts/list`, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      if (res.ok) setAlerts((await res.json()).alerts);
+    } catch (err) { console.error(err); }
+    finally { setLoading(false); }
+  };
+
+  if (loading) return <div className="loading"><Loader2 className="animate-spin" size={32} /></div>;
+
+  return (
+    <div className="alerts-page" data-testid="alerts-page">
+      <div className="page-header">
+        <h2>🔔 Smart Alerts</h2>
+        <button className="btn-primary" onClick={() => setShowCreate(true)}><Plus size={18} /> New Alert</button>
+      </div>
+
+      <div className="alerts-grid">
+        {alerts.map((alert) => (
+          <div key={alert.id} className={`alert-card ${alert.triggered ? 'triggered' : ''}`}>
+            <div className="alert-icon">
+              {alert.type === 'price' ? <Target size={20} /> : alert.type === 'whale' ? <Anchor size={20} /> : <Bell size={20} />}
+            </div>
+            <div className="alert-info">
+              <span className="alert-type">{alert.type.toUpperCase()} Alert</span>
+              <span className="alert-condition">{alert.asset} {alert.condition} ${alert.value.toLocaleString()}</span>
+            </div>
+            <div className={`alert-status ${alert.active ? 'active' : 'inactive'}`}>
+              {alert.triggered ? '✓ Triggered' : alert.active ? 'Active' : 'Inactive'}
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {showCreate && (
+        <div className="modal-overlay" onClick={() => setShowCreate(false)}>
+          <div className="modal" onClick={e => e.stopPropagation()}>
+            <div className="modal-header"><h2>Create Alert</h2><button className="close-btn" onClick={() => setShowCreate(false)}><X size={24} /></button></div>
+            <div className="modal-body">
+              <p>Alert creation form would go here...</p>
+              <button className="btn-primary btn-block" onClick={() => setShowCreate(false)}>Create Alert</button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
+
+// ============== LEARNING CENTER PAGE ==============
+const LearnPage = () => {
+  const [content, setContent] = useState([]);
+  const [progress, setProgress] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [filter, setFilter] = useState('all');
+  const { token } = useAuth();
+
+  useEffect(() => { fetchData(); }, []);
+
+  const fetchData = async () => {
+    try {
+      const res = await fetch(`${API_URL}/api/learn/content`, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      if (res.ok) {
+        const data = await res.json();
+        setContent(data.content);
+        setProgress(data.progress);
+      }
+    } catch (err) { console.error(err); }
+    finally { setLoading(false); }
+  };
+
+  const filteredContent = filter === 'all' ? content : content.filter(c => c.category === filter);
+
+  if (loading) return <div className="loading"><Loader2 className="animate-spin" size={32} /></div>;
+
+  return (
+    <div className="learn-page" data-testid="learn-page">
+      <div className="page-header"><h2>🎓 Learning Center</h2></div>
+
+      {progress && (
+        <div className="progress-card">
+          <div className="progress-info">
+            <span className="progress-text">{progress.completed} of {progress.total} completed</span>
+            <span className="progress-percent">{progress.percentage}%</span>
+          </div>
+          <div className="progress-bar"><div className="progress-fill" style={{ width: `${progress.percentage}%` }}></div></div>
+        </div>
+      )}
+
+      <div className="filter-tabs">
+        <button className={filter === 'all' ? 'active' : ''} onClick={() => setFilter('all')}>All</button>
+        <button className={filter === 'Beginner' ? 'active' : ''} onClick={() => setFilter('Beginner')}>Beginner</button>
+        <button className={filter === 'Intermediate' ? 'active' : ''} onClick={() => setFilter('Intermediate')}>Intermediate</button>
+        <button className={filter === 'Advanced' ? 'active' : ''} onClick={() => setFilter('Advanced')}>Advanced</button>
+      </div>
+
+      <div className="content-grid">
+        {filteredContent.map((item) => (
+          <div key={item.id} className={`content-card ${item.completed ? 'completed' : ''}`}>
+            <span className="content-icon">{item.icon}</span>
+            <div className="content-info">
+              <h4>{item.title}</h4>
+              <div className="content-meta">
+                <span className="category">{item.category}</span>
+                <span className="duration">{item.duration}</span>
+                <span className="type">{item.type}</span>
+              </div>
+            </div>
+            {item.completed ? <Check size={20} className="completed-icon" /> : <ChevronRight size={20} />}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+};
+
+// ============== REFERRAL PAGE ==============
+const ReferralPage = () => {
+  const [data, setData] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [copied, setCopied] = useState(false);
+  const { token } = useAuth();
+
+  useEffect(() => { fetchData(); }, []);
+
+  const fetchData = async () => {
+    try {
+      const res = await fetch(`${API_URL}/api/referral/stats`, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      if (res.ok) setData(await res.json());
+    } catch (err) { console.error(err); }
+    finally { setLoading(false); }
+  };
+
+  const copyLink = () => {
+    navigator.clipboard.writeText(data?.referral_link);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  };
+
+  if (loading) return <div className="loading"><Loader2 className="animate-spin" size={32} /></div>;
+
+  return (
+    <div className="referral-page" data-testid="referral-page">
+      <div className="page-header"><h2>🎁 Referral Program</h2></div>
+
+      <div className="referral-hero">
+        <h3>Invite Friends, Earn Rewards!</h3>
+        <p>Earn up to 25% commission on every referral's subscription.</p>
+        <div className="referral-link-box">
+          <input type="text" readOnly value={data?.referral_link} />
+          <button className="btn-primary" onClick={copyLink}>{copied ? <Check size={18} /> : <Copy size={18} />} {copied ? 'Copied!' : 'Copy'}</button>
+        </div>
+        <span className="referral-code">Your Code: <strong>{data?.referral_code}</strong></span>
+      </div>
+
+      <div className="referral-stats">
+        <div className="ref-stat"><Gift size={24} /><div><span className="value">{data?.total_referrals}</span><span className="label">Total Referrals</span></div></div>
+        <div className="ref-stat"><Users size={24} /><div><span className="value">{data?.active_referrals}</span><span className="label">Active</span></div></div>
+        <div className="ref-stat"><DollarSign size={24} /><div><span className="value">${data?.total_earned}</span><span className="label">Earned</span></div></div>
+        <div className="ref-stat"><Award size={24} /><div><span className="value">{data?.tier}</span><span className="label">Current Tier</span></div></div>
+      </div>
+
+      <div className="section">
+        <h3>Reward Tiers</h3>
+        <div className="tiers-grid">
+          {data?.rewards_structure?.map((tier, i) => (
+            <div key={i} className={`tier-card ${data?.tier === tier.tier ? 'current' : ''}`}>
+              <span className="tier-name">{tier.tier}</span>
+              <span className="tier-referrals">{tier.referrals} referrals</span>
+              <span className="tier-commission">{tier.commission}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div className="section">
+        <h3>Recent Referrals</h3>
+        <div className="referrals-list">
+          {data?.recent_referrals?.map((ref, i) => (
+            <div key={i} className="referral-item">
+              <span className="ref-user">{ref.username}</span>
+              <span className="ref-date">{ref.date}</span>
+              <span className={`ref-status ${ref.status}`}>{ref.status}</span>
+              <span className="ref-earned">${ref.earned}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+};
+
 // App Component
 function App() {
   return (
@@ -1800,46 +2333,22 @@ function App() {
           <Route path="/login" element={<LoginPage />} />
           <Route path="/register" element={<RegisterPage />} />
           <Route path="/pricing" element={<PricingPage />} />
-          <Route path="/dashboard" element={
-            <ProtectedRoute>
-              <DashboardLayout><DashboardPage /></DashboardLayout>
-            </ProtectedRoute>
-          } />
-          <Route path="/portfolio" element={
-            <ProtectedRoute>
-              <DashboardLayout><PortfolioPage /></DashboardLayout>
-            </ProtectedRoute>
-          } />
-          <Route path="/bots" element={
-            <ProtectedRoute>
-              <DashboardLayout><BotsPage /></DashboardLayout>
-            </ProtectedRoute>
-          } />
-          <Route path="/exchange" element={
-            <ProtectedRoute>
-              <DashboardLayout><ExchangePage /></DashboardLayout>
-            </ProtectedRoute>
-          } />
-          <Route path="/web3" element={
-            <ProtectedRoute>
-              <DashboardLayout><Web3Page /></DashboardLayout>
-            </ProtectedRoute>
-          } />
-          <Route path="/nft" element={
-            <ProtectedRoute>
-              <DashboardLayout><NFTPage /></DashboardLayout>
-            </ProtectedRoute>
-          } />
-          <Route path="/gamefi" element={
-            <ProtectedRoute>
-              <DashboardLayout><GameFiPage /></DashboardLayout>
-            </ProtectedRoute>
-          } />
-          <Route path="/rwa" element={
-            <ProtectedRoute>
-              <DashboardLayout><RWAPage /></DashboardLayout>
-            </ProtectedRoute>
-          } />
+          <Route path="/dashboard" element={<ProtectedRoute><DashboardLayout><DashboardPage /></DashboardLayout></ProtectedRoute>} />
+          <Route path="/portfolio" element={<ProtectedRoute><DashboardLayout><PortfolioPage /></DashboardLayout></ProtectedRoute>} />
+          <Route path="/bots" element={<ProtectedRoute><DashboardLayout><BotsPage /></DashboardLayout></ProtectedRoute>} />
+          <Route path="/exchange" element={<ProtectedRoute><DashboardLayout><ExchangePage /></DashboardLayout></ProtectedRoute>} />
+          <Route path="/whale-tracker" element={<ProtectedRoute><DashboardLayout><WhaleTrackerPage /></DashboardLayout></ProtectedRoute>} />
+          <Route path="/news" element={<ProtectedRoute><DashboardLayout><NewsFeedPage /></DashboardLayout></ProtectedRoute>} />
+          <Route path="/fear-greed" element={<ProtectedRoute><DashboardLayout><FearGreedPage /></DashboardLayout></ProtectedRoute>} />
+          <Route path="/social" element={<ProtectedRoute><DashboardLayout><SocialTradingPage /></DashboardLayout></ProtectedRoute>} />
+          <Route path="/tax" element={<ProtectedRoute><DashboardLayout><TaxCalculatorPage /></DashboardLayout></ProtectedRoute>} />
+          <Route path="/alerts" element={<ProtectedRoute><DashboardLayout><AlertsPage /></DashboardLayout></ProtectedRoute>} />
+          <Route path="/web3" element={<ProtectedRoute><DashboardLayout><Web3Page /></DashboardLayout></ProtectedRoute>} />
+          <Route path="/nft" element={<ProtectedRoute><DashboardLayout><NFTPage /></DashboardLayout></ProtectedRoute>} />
+          <Route path="/gamefi" element={<ProtectedRoute><DashboardLayout><GameFiPage /></DashboardLayout></ProtectedRoute>} />
+          <Route path="/rwa" element={<ProtectedRoute><DashboardLayout><RWAPage /></DashboardLayout></ProtectedRoute>} />
+          <Route path="/learn" element={<ProtectedRoute><DashboardLayout><LearnPage /></DashboardLayout></ProtectedRoute>} />
+          <Route path="/referral" element={<ProtectedRoute><DashboardLayout><ReferralPage /></DashboardLayout></ProtectedRoute>} />
         </Routes>
       </AuthProvider>
     </BrowserRouter>
