@@ -2228,3 +2228,361 @@ button:disabled {
     font-size: 1.25rem;
   }
 }
+
+/* ============== WHALE TRACKER STYLES ============== */
+.whale-page, .news-page, .fear-greed-page, .social-page, .tax-page, .alerts-page, .learn-page, .referral-page {
+  max-width: 1200px;
+}
+
+.whale-stats {
+  display: flex;
+  gap: 1rem;
+  margin-bottom: 2rem;
+  flex-wrap: wrap;
+}
+
+.whale-stat {
+  flex: 1;
+  min-width: 150px;
+  padding: 1rem 1.25rem;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.whale-stat .label { font-size: 0.75rem; color: var(--text-muted); }
+.whale-stat .value { font-size: 1.25rem; font-weight: 700; }
+.whale-stat.buy .value { color: var(--success); }
+.whale-stat.sell .value { color: var(--danger); }
+
+.movements-list { display: flex; flex-direction: column; gap: 0.75rem; }
+
+.movement-card {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem 1.25rem;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  transition: all 0.2s;
+}
+
+.movement-card:hover { border-color: var(--accent); }
+.movement-card.buy { border-left: 3px solid var(--success); }
+.movement-card.sell { border-left: 3px solid var(--danger); }
+.movement-card.transfer { border-left: 3px solid var(--accent); }
+
+.movement-icon { font-size: 1.5rem; }
+.movement-info { flex: 1; }
+.movement-header { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.25rem; }
+.movement-header .wallet { font-weight: 600; font-family: monospace; }
+.label-tag { font-size: 0.75rem; padding: 0.125rem 0.5rem; background: var(--bg-hover); border-radius: 4px; }
+.movement-details { display: flex; gap: 1rem; font-size: 0.875rem; color: var(--text-secondary); }
+.movement-details .action { font-weight: 600; text-transform: uppercase; }
+.movement-details .action.buy { color: var(--success); }
+.movement-details .action.sell { color: var(--danger); }
+.movement-value { text-align: right; }
+.movement-value .usd { font-size: 1.125rem; font-weight: 700; display: block; }
+.movement-value .time { font-size: 0.75rem; color: var(--text-muted); }
+
+/* ============== NEWS FEED STYLES ============== */
+.sentiment-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1rem 1.5rem;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  margin-bottom: 2rem;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.sentiment-label { display: flex; align-items: center; gap: 0.75rem; font-weight: 500; }
+.sentiment-value { font-weight: 700; }
+.sentiment-value.bullish { color: var(--success); }
+.sentiment-value.bearish { color: var(--danger); }
+.sentiment-counts { display: flex; gap: 1.5rem; font-size: 0.875rem; }
+
+.news-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 1rem; }
+
+.news-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 1.25rem;
+  transition: all 0.2s;
+}
+
+.news-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+.news-header { display: flex; justify-content: space-between; margin-bottom: 0.75rem; }
+.category-tag { font-size: 0.75rem; padding: 0.25rem 0.5rem; background: var(--bg-hover); border-radius: 4px; font-weight: 600; }
+.sentiment-badge { font-size: 0.75rem; font-weight: 600; }
+.sentiment-badge.bullish { color: var(--success); }
+.sentiment-badge.bearish { color: var(--danger); }
+.news-card h3 { font-size: 1rem; line-height: 1.4; margin-bottom: 1rem; }
+.news-footer { display: flex; justify-content: space-between; font-size: 0.75rem; color: var(--text-muted); }
+
+/* ============== FEAR & GREED STYLES ============== */
+.gauge-section { text-align: center; margin-bottom: 2rem; }
+
+.gauge-container {
+  display: inline-block;
+  padding: 2rem;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+}
+
+.gauge {
+  width: 200px;
+  height: 100px;
+  background: conic-gradient(from 180deg, #ef4444 0deg, #f97316 36deg, #eab308 72deg, #84cc16 108deg, #22c55e 144deg, transparent 180deg);
+  border-radius: 200px 200px 0 0;
+  position: relative;
+  margin: 0 auto;
+}
+
+.gauge-center {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 160px;
+  height: 80px;
+  background: var(--bg-card);
+  border-radius: 160px 160px 0 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.gauge-value { font-size: 2rem; font-weight: 800; color: var(--color); }
+.gauge-label { font-size: 0.875rem; color: var(--text-secondary); }
+.gauge-labels { display: flex; justify-content: space-between; font-size: 0.625rem; color: var(--text-muted); margin-top: 0.5rem; }
+.gauge-description { margin-top: 1rem; color: var(--text-secondary); }
+
+.factors-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 1rem; }
+
+.factor-card {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 1rem;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+.factor-name { flex: 1; font-size: 0.875rem; }
+.factor-bar { width: 60px; height: 6px; background: var(--bg-secondary); border-radius: 3px; overflow: hidden; }
+.factor-fill { height: 100%; border-radius: 3px; }
+.factor-value { font-weight: 600; font-size: 0.875rem; width: 30px; text-align: right; }
+
+.history-chart { display: flex; align-items: flex-end; gap: 4px; height: 100px; padding: 1rem; background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; }
+.history-bar { flex: 1; min-width: 8px; border-radius: 2px 2px 0 0; transition: all 0.2s; }
+.history-bar:hover { opacity: 0.8; }
+
+/* ============== SOCIAL TRADING STYLES ============== */
+.traders-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1.5rem; }
+
+.trader-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 1.5rem;
+  transition: all 0.2s;
+}
+
+.trader-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+.trader-header { display: flex; align-items: center; gap: 1rem; margin-bottom: 1.25rem; }
+.trader-avatar { font-size: 2.5rem; }
+.trader-name { font-weight: 600; display: flex; align-items: center; gap: 0.5rem; }
+.trader-name .verified { color: #3b82f6; }
+.trader-strategy { font-size: 0.75rem; color: var(--text-muted); }
+.trader-stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.75rem; margin-bottom: 1.25rem; }
+.trader-stats .stat { display: flex; flex-direction: column; }
+.trader-stats .label { font-size: 0.75rem; color: var(--text-muted); }
+.trader-stats .value { font-weight: 600; }
+
+/* ============== TAX CALCULATOR STYLES ============== */
+.tax-summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-bottom: 2rem; }
+
+.tax-card {
+  padding: 1.25rem;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.tax-card.highlight { background: linear-gradient(135deg, rgba(34, 197, 94, 0.1) 0%, transparent 100%); border-color: var(--success); }
+.tax-card .label { font-size: 0.875rem; color: var(--text-muted); }
+.tax-card .value { font-size: 1.5rem; font-weight: 700; }
+.tax-card .value.negative { color: var(--danger); }
+
+.transactions-table { background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; overflow-x: auto; }
+.transactions-table .table-header, .transactions-table .table-row { display: grid; grid-template-columns: 100px 60px 80px 100px 100px 100px 70px; padding: 0.875rem 1.25rem; gap: 1rem; }
+.transactions-table .table-header { background: var(--bg-secondary); font-size: 0.75rem; font-weight: 600; color: var(--text-muted); }
+.transactions-table .table-row { border-top: 1px solid var(--border); font-size: 0.875rem; }
+.term-badge { font-size: 0.625rem; padding: 0.125rem 0.5rem; background: var(--bg-hover); border-radius: 4px; text-transform: uppercase; }
+
+/* ============== ALERTS STYLES ============== */
+.alerts-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1rem; }
+
+.alert-card {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.25rem;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  transition: all 0.2s;
+}
+
+.alert-card:hover { border-color: var(--accent); }
+.alert-card.triggered { border-color: var(--success); background: rgba(34, 197, 94, 0.05); }
+.alert-icon { width: 40px; height: 40px; background: var(--bg-hover); border-radius: 10px; display: flex; align-items: center; justify-content: center; color: var(--accent); }
+.alert-info { flex: 1; }
+.alert-type { font-size: 0.75rem; color: var(--text-muted); display: block; }
+.alert-condition { font-weight: 500; }
+.alert-status { font-size: 0.75rem; font-weight: 600; padding: 0.25rem 0.75rem; border-radius: 999px; }
+.alert-status.active { background: rgba(34, 197, 94, 0.15); color: var(--success); }
+.alert-status.inactive { background: var(--bg-hover); color: var(--text-muted); }
+
+.modal-body { padding: 1.5rem; }
+
+/* ============== LEARNING CENTER STYLES ============== */
+.progress-card {
+  padding: 1.25rem;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  margin-bottom: 1.5rem;
+}
+
+.progress-info { display: flex; justify-content: space-between; margin-bottom: 0.75rem; }
+.progress-text { color: var(--text-secondary); }
+.progress-percent { font-weight: 700; color: var(--accent); }
+.progress-bar { height: 8px; background: var(--bg-secondary); border-radius: 4px; overflow: hidden; }
+.progress-fill { height: 100%; background: var(--gradient); border-radius: 4px; transition: width 0.5s; }
+
+.filter-tabs { display: flex; gap: 0.5rem; margin-bottom: 1.5rem; flex-wrap: wrap; }
+.filter-tabs button { padding: 0.5rem 1rem; background: transparent; border: 1px solid var(--border); border-radius: 999px; color: var(--text-secondary); font-size: 0.875rem; cursor: pointer; transition: all 0.2s; }
+.filter-tabs button:hover { border-color: var(--text-secondary); }
+.filter-tabs button.active { background: var(--accent); border-color: var(--accent); color: white; }
+
+.content-grid { display: flex; flex-direction: column; gap: 0.75rem; }
+
+.content-card {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem 1.25rem;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.content-card:hover { border-color: var(--accent); transform: translateX(4px); }
+.content-card.completed { border-color: var(--success); background: rgba(34, 197, 94, 0.05); }
+.content-icon { font-size: 1.5rem; }
+.content-info { flex: 1; }
+.content-info h4 { font-size: 1rem; margin-bottom: 0.25rem; }
+.content-meta { display: flex; gap: 1rem; font-size: 0.75rem; color: var(--text-muted); }
+.completed-icon { color: var(--success); }
+
+/* ============== REFERRAL STYLES ============== */
+.referral-hero {
+  text-align: center;
+  padding: 2.5rem;
+  background: linear-gradient(135deg, rgba(99, 102, 241, 0.15) 0%, rgba(139, 92, 246, 0.1) 100%);
+  border: 1px solid var(--accent);
+  border-radius: 20px;
+  margin-bottom: 2rem;
+}
+
+.referral-hero h3 { font-size: 1.5rem; margin-bottom: 0.5rem; }
+.referral-hero p { color: var(--text-secondary); margin-bottom: 1.5rem; }
+
+.referral-link-box {
+  display: flex;
+  gap: 0.5rem;
+  max-width: 500px;
+  margin: 0 auto 1rem;
+}
+
+.referral-link-box input {
+  flex: 1;
+  padding: 0.875rem 1rem;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  color: var(--text-primary);
+  font-size: 0.875rem;
+}
+
+.referral-code { font-size: 0.875rem; color: var(--text-secondary); }
+.referral-code strong { color: var(--accent); }
+
+.referral-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1rem; margin-bottom: 2rem; }
+
+.ref-stat {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.25rem;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.ref-stat svg { color: var(--accent); }
+.ref-stat .value { font-size: 1.25rem; font-weight: 700; display: block; }
+.ref-stat .label { font-size: 0.75rem; color: var(--text-muted); }
+
+.tiers-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem; }
+
+.tier-card {
+  padding: 1.25rem;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  text-align: center;
+  transition: all 0.2s;
+}
+
+.tier-card.current { border-color: var(--accent); background: rgba(99, 102, 241, 0.1); }
+.tier-name { font-weight: 700; font-size: 1.125rem; display: block; margin-bottom: 0.25rem; }
+.tier-referrals { font-size: 0.75rem; color: var(--text-muted); display: block; }
+.tier-commission { font-size: 1.25rem; font-weight: 700; color: var(--success); display: block; margin-top: 0.5rem; }
+
+.referrals-list { background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+
+.referral-item {
+  display: grid;
+  grid-template-columns: 1fr 100px 80px 80px;
+  padding: 1rem 1.25rem;
+  border-bottom: 1px solid var(--border);
+  align-items: center;
+  font-size: 0.875rem;
+}
+
+.referral-item:last-child { border-bottom: none; }
+.ref-user { font-weight: 500; }
+.ref-date { color: var(--text-muted); }
+.ref-status { padding: 0.125rem 0.5rem; border-radius: 4px; font-size: 0.75rem; text-transform: capitalize; }
+.ref-status.active { background: rgba(34, 197, 94, 0.15); color: var(--success); }
+.ref-status.inactive { background: var(--bg-hover); color: var(--text-muted); }
+.ref-earned { font-weight: 600; color: var(--success); text-align: right; }
