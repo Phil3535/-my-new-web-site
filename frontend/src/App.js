@@ -4,7 +4,8 @@ import {
   Bot, TrendingUp, Settings, LogOut, Menu, X, ChevronRight, 
   Zap, Shield, BarChart3, Play, Pause, Trash2, Plus, 
   DollarSign, Activity, Clock, Check, AlertCircle, Loader2,
-  ArrowUpRight, ArrowDownRight, Wallet, Link2, Unlink
+  ArrowUpRight, ArrowDownRight, Wallet, Link2, Unlink,
+  Globe, Image, Gamepad2, Building2, Coins, Trophy, ExternalLink
 } from 'lucide-react';
 import './App.css';
 
