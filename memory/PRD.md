@@ -1,7 +1,7 @@
 # CryptoBot Pro - Product Requirements Document
 
 ## Original Problem Statement
-Build a crypto trading bot SaaS platform named "CryptoBot Pro" where users can subscribe to use automated crypto trading bots. The platform has been expanded to include Web3, NFT, GameFi, and Real World Assets features to stand out from competitors.
+Build a crypto trading bot SaaS platform named "CryptoBot Pro" where users can subscribe to use automated crypto trading bots. The platform has been expanded to include Web3, NFT, GameFi, Real World Assets, and a unified Portfolio Aggregator to stand out from competitors.
 
 ## User Personas
 - **Crypto Traders**: Users who want to automate their trading without actively monitoring markets
@@ -12,28 +12,36 @@ Build a crypto trading bot SaaS platform named "CryptoBot Pro" where users can s
 
 ## Core Features
 
-### 1. Trading Bots (Original)
+### 1. Portfolio Aggregator (NEW - Jan 28, 2026)
+- **Unified dashboard** showing total crypto wealth across ALL modules
+- Total portfolio value with 7-day performance chart
+- Quick stats: Active Bots, DeFi Positions, NFTs, Games, RWA Holdings
+- Portfolio breakdown by category with visual bars
+- Asset allocation pie chart with percentages
+- Recent activity feed across all modules
+
+### 2. Trading Bots (Original)
 - 3-tier subscription pricing ($29/$59/$99 per month)
 - 7-day free trial for new users
 - Strategies: Grid Trading, DCA, Trend Following
 - Exchange Integration via ccxt library
 
-### 2. Web3 Hub (NEW)
+### 3. Web3 Hub
 - DeFi protocol browser with TVL and APY data
 - Wallet connection (Ethereum, BSC, Solana, etc.)
 - DeFi portfolio tracking with yield earnings
 
-### 3. NFT Gallery (NEW)
+### 4. NFT Gallery
 - NFT portfolio tracker with floor prices and rarity ranks
 - Trending collections table with 24h volume
 - Market stats (volume, sales, trends)
 
-### 4. GameFi Center (NEW)
+### 5. GameFi Center
 - Play-to-earn earnings tracker
 - Top GameFi projects with market data
 - Community leaderboard
 
-### 5. RWA Assets (NEW)
+### 6. RWA Assets
 - Tokenized real-world assets marketplace
 - Category filters (Real Estate, Commodities, Bonds, Energy, Collectibles)
 - Portfolio tracking with yield earnings
@@ -63,6 +71,7 @@ Build a crypto trading bot SaaS platform named "CryptoBot Pro" where users can s
 - [x] **NFT Gallery** - Portfolio, trending collections, market stats
 - [x] **GameFi Center** - Earnings tracker, projects list, leaderboard
 - [x] **RWA Assets** - Marketplace, category filters, portfolio
+- [x] **Portfolio Aggregator** - Unified view of all crypto wealth
 
 ### Bug Fixes
 - [x] Error message handling (XMLHttpRequest fix)
@@ -70,67 +79,32 @@ Build a crypto trading bot SaaS platform named "CryptoBot Pro" where users can s
 ---
 
 ## Testing Status ✅
-- **Backend API**: 100% pass rate (19/19 tests)
+- **Backend API**: 100% pass rate
 - **Frontend UI**: 100% - All pages functional
-- **Test reports**: `/app/test_reports/iteration_4.json`
+- **Test reports**: `/app/test_reports/iteration_5.json`
 
 ---
 
 ## API Endpoints
+
+### Portfolio Aggregator
+| Endpoint | Method | Description |
+|----------|--------|-------------|
+| `/api/portfolio/aggregate` | GET | Unified portfolio view across all modules |
 
 ### Authentication
 | Endpoint | Method | Description |
 |----------|--------|-------------|
 | `/api/auth/register` | POST | User registration |
 | `/api/auth/login` | POST | User login |
-| `/api/user/profile` | GET | Get user profile |
 
-### Trading
-| Endpoint | Method | Description |
-|----------|--------|-------------|
-| `/api/bots/create` | POST | Create bot |
-| `/api/bots/list` | GET | List bots |
-| `/api/bots/{id}/toggle` | PUT | Start/stop bot |
-| `/api/bots/{id}` | DELETE | Delete bot |
-| `/api/exchange/connect` | POST | Connect exchange |
-
-### Web3
-| Endpoint | Method | Description |
-|----------|--------|-------------|
-| `/api/web3/protocols` | GET | DeFi protocols list |
-| `/api/web3/portfolio` | GET | DeFi portfolio |
-| `/api/web3/wallet/connect` | POST | Connect wallet |
-| `/api/web3/wallet/status` | GET | Wallet status |
-
-### NFT
-| Endpoint | Method | Description |
-|----------|--------|-------------|
-| `/api/nft/trending` | GET | Trending collections |
-| `/api/nft/portfolio` | GET | User NFT portfolio |
-| `/api/nft/market-stats` | GET | Market statistics |
-
-### GameFi
-| Endpoint | Method | Description |
-|----------|--------|-------------|
-| `/api/gamefi/projects` | GET | GameFi projects |
-| `/api/gamefi/earnings` | GET | User earnings |
-| `/api/gamefi/leaderboard` | GET | Top earners |
-
-### RWA
-| Endpoint | Method | Description |
-|----------|--------|-------------|
-| `/api/rwa/assets` | GET | Available assets |
-| `/api/rwa/portfolio` | GET | User holdings |
-| `/api/rwa/market-overview` | GET | Market overview |
+### Trading & Web3/NFT/GameFi/RWA
+(See previous documentation)
 
 ---
 
 ## Sample Data Note
-The new features (Web3, NFT, GameFi, RWA) currently use **SAMPLE DATA** for demonstration purposes. In production, these would connect to:
-- Blockchain APIs (Etherscan, Alchemy, etc.)
-- NFT marketplaces (OpenSea, Blur, etc.)
-- GameFi platforms (Axie, STEPN, etc.)
-- RWA token protocols
+The new features (Web3, NFT, GameFi, RWA, Portfolio) currently use **SAMPLE DATA** for demonstration purposes. In production, these would connect to blockchain APIs.
 
 ---
 
@@ -142,18 +116,11 @@ The new features (Web3, NFT, GameFi, RWA) currently use **SAMPLE DATA** for demo
 
 ### P1 - High Priority
 - [ ] Admin Dashboard
-- [ ] Email notifications
-- [ ] Real NFT API integration (OpenSea, etc.)
+- [ ] Real NFT/DeFi API integration
 
 ### P2 - Medium Priority
 - [ ] Backtesting feature
-- [ ] Real GameFi integrations
 - [ ] More exchange support
-
-### P3 - Nice to Have
-- [ ] Mobile app
-- [ ] Social trading
-- [ ] AI strategy optimization
 
 ---
 
@@ -167,7 +134,7 @@ The new features (Web3, NFT, GameFi, RWA) currently use **SAMPLE DATA** for demo
 │       ├── App.js         # React app with all pages
 │       └── App.css        # Dark theme styles
 ├── test_reports/
-│   └── iteration_4.json   # Latest test results
+│   └── iteration_5.json   # Latest test results
 └── memory/
     └── PRD.md             # This file
 ```
