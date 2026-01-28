@@ -468,6 +468,234 @@ async def stripe_webhook(request: Request):
         logger.error(f"Webhook error: {e}")
         return {"status": "error", "message": str(e)}
 
+# ============== WEB3 ENDPOINTS ==============
+
+# Sample DeFi protocols data
+DEFI_PROTOCOLS = [
+    {"id": "aave", "name": "Aave", "chain": "Ethereum", "tvl": 12500000000, "apy": 4.5, "category": "Lending", "logo": "🏦"},
+    {"id": "uniswap", "name": "Uniswap", "chain": "Ethereum", "tvl": 5800000000, "apy": 12.3, "category": "DEX", "logo": "🦄"},
+    {"id": "curve", "name": "Curve", "chain": "Ethereum", "tvl": 4200000000, "apy": 8.7, "category": "DEX", "logo": "📈"},
+    {"id": "lido", "name": "Lido", "chain": "Ethereum", "tvl": 28000000000, "apy": 3.8, "category": "Staking", "logo": "🌊"},
+    {"id": "compound", "name": "Compound", "chain": "Ethereum", "tvl": 2100000000, "apy": 5.2, "category": "Lending", "logo": "💰"},
+    {"id": "pancakeswap", "name": "PancakeSwap", "chain": "BSC", "tvl": 1800000000, "apy": 15.6, "category": "DEX", "logo": "🥞"},
+    {"id": "gmx", "name": "GMX", "chain": "Arbitrum", "tvl": 520000000, "apy": 22.4, "category": "Perpetuals", "logo": "📊"},
+    {"id": "raydium", "name": "Raydium", "chain": "Solana", "tvl": 180000000, "apy": 18.9, "category": "DEX", "logo": "☀️"},
+]
+
+class WalletConnect(BaseModel):
+    address: str
+    chain: str = "ethereum"
+
+@api_router.get("/web3/protocols")
+async def get_defi_protocols(current_user: dict = Depends(get_current_user)):
+    """Get list of DeFi protocols with yields"""
+    return {"protocols": DEFI_PROTOCOLS}
+
+@api_router.post("/web3/wallet/connect")
+async def connect_wallet(wallet: WalletConnect, current_user: dict = Depends(get_current_user)):
+    """Connect a Web3 wallet"""
+    wallet_data = {
+        "_id": str(uuid.uuid4()),
+        "user_id": current_user["_id"],
+        "address": wallet.address.lower(),
+        "chain": wallet.chain,
+        "connected_at": datetime.now(timezone.utc)
+    }
+    
+    # Remove existing wallet on same chain
+    await db.wallets.delete_many({"user_id": current_user["_id"], "chain": wallet.chain})
+    await db.wallets.insert_one(wallet_data)
+    
+    return {"status": "connected", "address": wallet.address}
+
+@api_router.get("/web3/wallet/status")
+async def get_wallet_status(current_user: dict = Depends(get_current_user)):
+    """Get connected wallets"""
+    wallets = await db.wallets.find({"user_id": current_user["_id"]}).to_list(10)
+    result = []
+    for w in wallets:
+        result.append({
+            "address": w["address"],
+            "chain": w["chain"],
+            "connected_at": w["connected_at"]
+        })
+    return {"wallets": result}
+
+@api_router.get("/web3/portfolio")
+async def get_web3_portfolio(current_user: dict = Depends(get_current_user)):
+    """Get DeFi portfolio summary"""
+    # Sample portfolio data - in production, would fetch from blockchain
+    return {
+        "total_value": 15420.50,
+        "positions": [
+            {"protocol": "Aave", "asset": "USDC", "deposited": 5000, "apy": 4.5, "earned": 225.00},
+            {"protocol": "Lido", "asset": "stETH", "deposited": 8000, "apy": 3.8, "earned": 304.00},
+            {"protocol": "Uniswap", "asset": "ETH/USDC LP", "deposited": 2420.50, "apy": 12.3, "earned": 297.72},
+        ],
+        "total_earned": 826.72
+    }
+
+# ============== NFT ENDPOINTS ==============
+
+# Sample NFT collections data
+NFT_COLLECTIONS = [
+    {"id": "bayc", "name": "Bored Ape Yacht Club", "floor": 28.5, "volume_24h": 1250, "items": 10000, "owners": 6400, "chain": "Ethereum", "image": "🐵"},
+    {"id": "cryptopunks", "name": "CryptoPunks", "floor": 52.3, "volume_24h": 890, "items": 10000, "owners": 3800, "chain": "Ethereum", "image": "👾"},
+    {"id": "azuki", "name": "Azuki", "floor": 8.2, "volume_24h": 560, "items": 10000, "owners": 5200, "chain": "Ethereum", "image": "🎌"},
+    {"id": "doodles", "name": "Doodles", "floor": 3.8, "volume_24h": 180, "items": 10000, "owners": 4100, "chain": "Ethereum", "image": "🌈"},
+    {"id": "pudgypenguins", "name": "Pudgy Penguins", "floor": 12.4, "volume_24h": 420, "items": 8888, "owners": 4800, "chain": "Ethereum", "image": "🐧"},
+    {"id": "degods", "name": "DeGods", "floor": 5.1, "volume_24h": 320, "items": 10000, "owners": 5600, "chain": "Solana", "image": "😈"},
+    {"id": "madlads", "name": "Mad Lads", "floor": 85, "volume_24h": 1800, "items": 10000, "owners": 4200, "chain": "Solana", "image": "😎"},
+]
+
+@api_router.get("/nft/trending")
+async def get_trending_nfts(current_user: dict = Depends(get_current_user)):
+    """Get trending NFT collections"""
+    return {"collections": NFT_COLLECTIONS}
+
+@api_router.get("/nft/portfolio")
+async def get_nft_portfolio(current_user: dict = Depends(get_current_user)):
+    """Get user's NFT portfolio"""
+    # Get user's NFTs from database
+    nfts = await db.user_nfts.find({"user_id": current_user["_id"]}).to_list(100)
+    
+    if not nfts:
+        # Return sample data for demo
+        return {
+            "total_value": 45.8,
+            "nfts": [
+                {"collection": "Azuki", "token_id": "#4521", "floor": 8.2, "rarity_rank": 2341, "image": "🎌"},
+                {"collection": "Doodles", "token_id": "#7832", "floor": 3.8, "rarity_rank": 4521, "image": "🌈"},
+                {"collection": "Pudgy Penguins", "token_id": "#1245", "floor": 12.4, "rarity_rank": 890, "image": "🐧"},
+            ],
+            "total_nfts": 3
+        }
+    
+    result = []
+    for nft in nfts:
+        nft.pop("_id", None)
+        result.append(nft)
+    return {"nfts": result, "total_nfts": len(result)}
+
+@api_router.get("/nft/market-stats")
+async def get_nft_market_stats(current_user: dict = Depends(get_current_user)):
+    """Get NFT market statistics"""
+    return {
+        "total_volume_24h": 48500,
+        "total_sales_24h": 12450,
+        "avg_sale_price": 3.89,
+        "top_sale": {"collection": "CryptoPunks", "token_id": "#5822", "price": 125.5},
+        "market_trend": "bullish",
+        "volume_change_24h": 12.5
+    }
+
+# ============== GAMEFI ENDPOINTS ==============
+
+# Sample GameFi projects
+GAMEFI_PROJECTS = [
+    {"id": "axie", "name": "Axie Infinity", "token": "AXS", "price": 7.82, "market_cap": 850000000, "players_24h": 450000, "earnings_avg": 15.5, "category": "Breeding", "logo": "🎮"},
+    {"id": "stepn", "name": "STEPN", "token": "GMT", "price": 0.18, "market_cap": 220000000, "players_24h": 280000, "earnings_avg": 8.2, "category": "Move-to-Earn", "logo": "👟"},
+    {"id": "illuvium", "name": "Illuvium", "token": "ILV", "price": 42.50, "market_cap": 180000000, "players_24h": 85000, "earnings_avg": 25.0, "category": "RPG", "logo": "🌟"},
+    {"id": "gala", "name": "Gala Games", "token": "GALA", "price": 0.025, "market_cap": 680000000, "players_24h": 520000, "earnings_avg": 5.8, "category": "Platform", "logo": "🎪"},
+    {"id": "sandbox", "name": "The Sandbox", "token": "SAND", "price": 0.42, "market_cap": 920000000, "players_24h": 180000, "earnings_avg": 12.3, "category": "Metaverse", "logo": "🏰"},
+    {"id": "bigtime", "name": "Big Time", "token": "BIGTIME", "price": 0.12, "market_cap": 45000000, "players_24h": 95000, "earnings_avg": 18.7, "category": "RPG", "logo": "⏰"},
+    {"id": "starsarena", "name": "Star Atlas", "token": "ATLAS", "price": 0.004, "market_cap": 85000000, "players_24h": 42000, "earnings_avg": 6.5, "category": "Space", "logo": "🚀"},
+]
+
+@api_router.get("/gamefi/projects")
+async def get_gamefi_projects(current_user: dict = Depends(get_current_user)):
+    """Get GameFi projects"""
+    return {"projects": GAMEFI_PROJECTS}
+
+@api_router.get("/gamefi/earnings")
+async def get_gamefi_earnings(current_user: dict = Depends(get_current_user)):
+    """Get user's GameFi earnings tracker"""
+    earnings = await db.gamefi_earnings.find({"user_id": current_user["_id"]}).to_list(100)
+    
+    if not earnings:
+        # Return sample data for demo
+        return {
+            "total_earnings_usd": 342.50,
+            "games": [
+                {"game": "Axie Infinity", "token": "SLP", "earned": 2500, "value_usd": 125.00, "hours_played": 45},
+                {"game": "STEPN", "token": "GST", "earned": 180, "value_usd": 89.50, "hours_played": 32},
+                {"game": "Big Time", "token": "BIGTIME", "earned": 1067, "value_usd": 128.00, "hours_played": 28},
+            ],
+            "total_hours": 105
+        }
+    
+    return {"earnings": earnings}
+
+@api_router.get("/gamefi/leaderboard")
+async def get_gamefi_leaderboard(current_user: dict = Depends(get_current_user)):
+    """Get GameFi earnings leaderboard"""
+    return {
+        "leaderboard": [
+            {"rank": 1, "player": "CryptoGamer_99", "earnings_usd": 15420, "top_game": "Axie Infinity"},
+            {"rank": 2, "player": "NFTKing", "earnings_usd": 12350, "top_game": "Big Time"},
+            {"rank": 3, "player": "MetaPlayer", "earnings_usd": 9870, "top_game": "The Sandbox"},
+            {"rank": 4, "player": "Web3Hero", "earnings_usd": 8540, "top_game": "Illuvium"},
+            {"rank": 5, "player": "DeFiMaster", "earnings_usd": 7230, "top_game": "STEPN"},
+        ],
+        "user_rank": 156,
+        "user_earnings": 342.50
+    }
+
+# ============== RWA (Real World Assets) ENDPOINTS ==============
+
+# Sample RWA assets
+RWA_ASSETS = [
+    {"id": "rwa1", "name": "Manhattan Office Tower", "type": "Real Estate", "token": "MANHAT", "price": 125.00, "yield": 8.5, "min_investment": 100, "total_value": 85000000, "status": "Active", "icon": "🏢"},
+    {"id": "rwa2", "name": "Gold Reserve Fund", "type": "Commodity", "token": "TGOLD", "price": 58.20, "yield": 3.2, "min_investment": 50, "total_value": 120000000, "status": "Active", "icon": "🥇"},
+    {"id": "rwa3", "name": "Treasury Bond Pool", "type": "Bond", "token": "TBOND", "price": 1.00, "yield": 5.1, "min_investment": 100, "total_value": 500000000, "status": "Active", "icon": "📜"},
+    {"id": "rwa4", "name": "Miami Beach Resort", "type": "Real Estate", "token": "MIAMI", "price": 85.50, "yield": 9.2, "min_investment": 200, "total_value": 45000000, "status": "Active", "icon": "🏖️"},
+    {"id": "rwa5", "name": "Carbon Credit Fund", "type": "Environmental", "token": "CARB", "price": 22.30, "yield": 4.8, "min_investment": 25, "total_value": 28000000, "status": "Active", "icon": "🌱"},
+    {"id": "rwa6", "name": "Fine Art Collection", "type": "Collectibles", "token": "FART", "price": 450.00, "yield": 6.5, "min_investment": 500, "total_value": 15000000, "status": "Active", "icon": "🎨"},
+    {"id": "rwa7", "name": "Solar Farm Portfolio", "type": "Energy", "token": "SOLAR", "price": 32.80, "yield": 7.8, "min_investment": 100, "total_value": 62000000, "status": "Active", "icon": "☀️"},
+    {"id": "rwa8", "name": "Vintage Wine Vault", "type": "Collectibles", "token": "VINO", "price": 180.00, "yield": 5.5, "min_investment": 250, "total_value": 8500000, "status": "Active", "icon": "🍷"},
+]
+
+@api_router.get("/rwa/assets")
+async def get_rwa_assets(current_user: dict = Depends(get_current_user)):
+    """Get available RWA assets"""
+    return {"assets": RWA_ASSETS}
+
+@api_router.get("/rwa/portfolio")
+async def get_rwa_portfolio(current_user: dict = Depends(get_current_user)):
+    """Get user's RWA portfolio"""
+    holdings = await db.rwa_holdings.find({"user_id": current_user["_id"]}).to_list(100)
+    
+    if not holdings:
+        # Return sample data for demo
+        return {
+            "total_value": 8520.00,
+            "total_yield": 485.20,
+            "holdings": [
+                {"asset": "Manhattan Office Tower", "tokens": 25, "value": 3125.00, "yield_earned": 265.63, "icon": "🏢"},
+                {"asset": "Gold Reserve Fund", "tokens": 50, "value": 2910.00, "yield_earned": 93.12, "icon": "🥇"},
+                {"asset": "Treasury Bond Pool", "tokens": 2485, "value": 2485.00, "yield_earned": 126.74, "icon": "📜"},
+            ]
+        }
+    
+    return {"holdings": holdings}
+
+@api_router.get("/rwa/market-overview")
+async def get_rwa_market_overview(current_user: dict = Depends(get_current_user)):
+    """Get RWA market overview"""
+    return {
+        "total_market_cap": 2500000000,
+        "total_assets": 156,
+        "avg_yield": 6.2,
+        "categories": [
+            {"name": "Real Estate", "market_cap": 850000000, "assets": 45, "avg_yield": 8.1},
+            {"name": "Commodities", "market_cap": 620000000, "assets": 28, "avg_yield": 4.5},
+            {"name": "Bonds", "market_cap": 580000000, "assets": 35, "avg_yield": 5.2},
+            {"name": "Collectibles", "market_cap": 250000000, "assets": 32, "avg_yield": 6.8},
+            {"name": "Energy", "market_cap": 200000000, "assets": 16, "avg_yield": 7.5},
+        ],
+        "trending": ["Solar Farm Portfolio", "Manhattan Office Tower", "Carbon Credit Fund"]
+    }
+
 # Health check
 @api_router.get("/")
 async def root():
