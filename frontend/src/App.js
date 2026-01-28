@@ -391,12 +391,18 @@ const DashboardLayout = ({ children }) => {
     { path: '/dashboard', icon: BarChart3, label: 'Dashboard' },
     { path: '/portfolio', icon: PieChart, label: 'Portfolio' },
     { path: '/bots', icon: Bot, label: 'Trading Bots' },
-    { path: '/exchange', icon: Wallet, label: 'Exchange' },
+    { path: '/whale-tracker', icon: Anchor, label: 'Whale Tracker' },
+    { path: '/news', icon: Newspaper, label: 'News Feed' },
+    { path: '/fear-greed', icon: Gauge, label: 'Fear & Greed' },
+    { path: '/social', icon: Users, label: 'Copy Trading' },
+    { path: '/tax', icon: Calculator, label: 'Tax Calculator' },
+    { path: '/alerts', icon: Bell, label: 'Alerts' },
     { path: '/web3', icon: Globe, label: 'Web3 Hub' },
     { path: '/nft', icon: Image, label: 'NFT Gallery' },
     { path: '/gamefi', icon: Gamepad2, label: 'GameFi' },
     { path: '/rwa', icon: Building2, label: 'RWA Assets' },
-    { path: '/pricing', icon: DollarSign, label: 'Upgrade' },
+    { path: '/learn', icon: GraduationCap, label: 'Learn' },
+    { path: '/referral', icon: Gift, label: 'Referrals' },
   ];
 
   const handleLogout = () => {
