@@ -2183,4 +2183,48 @@ button:disabled {
     overflow-x: auto;
     padding-bottom: 0.5rem;
   }
+  
+  /* Portfolio page responsive */
+  .total-value-card {
+    flex-direction: column;
+    gap: 2rem;
+    text-align: center;
+  }
+  
+  .total-value-main .value {
+    font-size: 2rem;
+  }
+  
+  .total-value-chart {
+    width: 100%;
+    justify-content: center;
+  }
+  
+  .quick-stats {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+  }
+  
+  .quick-stat {
+    min-width: auto;
+  }
+  
+  .allocation-visual {
+    flex-direction: column;
+    gap: 2rem;
+  }
+  
+  .pie-chart {
+    width: 180px;
+    height: 180px;
+  }
+  
+  .pie-center {
+    width: 100px;
+    height: 100px;
+  }
+  
+  .pie-total {
+    font-size: 1.25rem;
+  }
 }
