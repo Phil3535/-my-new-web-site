@@ -696,6 +696,82 @@ async def get_rwa_market_overview(current_user: dict = Depends(get_current_user)
         "trending": ["Solar Farm Portfolio", "Manhattan Office Tower", "Carbon Credit Fund"]
     }
 
+# ============== PORTFOLIO AGGREGATOR ENDPOINT ==============
+
+@api_router.get("/portfolio/aggregate")
+async def get_aggregated_portfolio(current_user: dict = Depends(get_current_user)):
+    """Get unified portfolio view across all modules"""
+    
+    # Get trading bots data
+    bots = await db.bots.find({"user_id": current_user["_id"], "status": {"$ne": "deleted"}}).to_list(100)
+    bots_value = sum(b.get("investment", 0) for b in bots)
+    bots_profit = sum(b.get("total_profit", 0) for b in bots)
+    active_bots = len([b for b in bots if b["status"] == "active"])
+    
+    # DeFi Portfolio (sample data)
+    defi_value = 15420.50
+    defi_earned = 826.72
+    
+    # NFT Portfolio (sample data)
+    nft_value = 45.8 * 2850  # ETH value * ETH price estimate
+    nft_count = 3
+    
+    # GameFi Earnings (sample data)
+    gamefi_value = 342.50
+    
+    # RWA Holdings (sample data)
+    rwa_value = 8520.00
+    rwa_yield = 485.20
+    
+    # Calculate totals
+    total_value = bots_value + defi_value + nft_value + gamefi_value + rwa_value
+    total_profit = bots_profit + defi_earned + gamefi_value + rwa_yield
+    
+    # Portfolio breakdown
+    breakdown = [
+        {"category": "Trading Bots", "value": bots_value, "profit": bots_profit, "icon": "🤖", "color": "#6366f1", "items": len(bots)},
+        {"category": "DeFi", "value": defi_value, "profit": defi_earned, "icon": "🌐", "color": "#22c55e", "items": 3},
+        {"category": "NFTs", "value": nft_value, "profit": 0, "icon": "🎨", "color": "#f59e0b", "items": nft_count},
+        {"category": "GameFi", "value": gamefi_value, "profit": gamefi_value, "icon": "🎮", "color": "#ec4899", "items": 3},
+        {"category": "RWA", "value": rwa_value, "profit": rwa_yield, "icon": "🏢", "color": "#8b5cf6", "items": 3},
+    ]
+    
+    # Recent activity (sample)
+    recent_activity = [
+        {"type": "defi_yield", "description": "Earned 45.20 USDC from Aave", "time": "2 hours ago", "value": 45.20},
+        {"type": "bot_trade", "description": "Grid Bot executed BTC/USDT buy", "time": "4 hours ago", "value": 125.00},
+        {"type": "nft_sale", "description": "Sold Doodles #7832", "time": "1 day ago", "value": 3800.00},
+        {"type": "gamefi", "description": "Claimed 180 GST from STEPN", "time": "1 day ago", "value": 89.50},
+        {"type": "rwa_dividend", "description": "Received yield from Manhattan Tower", "time": "3 days ago", "value": 65.63},
+    ]
+    
+    # Performance history (last 7 days - sample)
+    performance_history = [
+        {"date": "Day 1", "value": total_value * 0.94},
+        {"date": "Day 2", "value": total_value * 0.96},
+        {"date": "Day 3", "value": total_value * 0.95},
+        {"date": "Day 4", "value": total_value * 0.98},
+        {"date": "Day 5", "value": total_value * 0.97},
+        {"date": "Day 6", "value": total_value * 0.99},
+        {"date": "Day 7", "value": total_value},
+    ]
+    
+    return {
+        "total_value": round(total_value, 2),
+        "total_profit": round(total_profit, 2),
+        "profit_percent": round((total_profit / total_value * 100) if total_value > 0 else 0, 2),
+        "breakdown": breakdown,
+        "recent_activity": recent_activity,
+        "performance_history": performance_history,
+        "summary": {
+            "active_bots": active_bots,
+            "defi_positions": 3,
+            "nft_owned": nft_count,
+            "games_played": 3,
+            "rwa_holdings": 3
+        }
+    }
+
 # Health check
 @api_router.get("/")
 async def root():
