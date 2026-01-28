@@ -386,8 +386,12 @@ const DashboardLayout = ({ children }) => {
 
   const navItems = [
     { path: '/dashboard', icon: BarChart3, label: 'Dashboard' },
-    { path: '/bots', icon: Bot, label: 'My Bots' },
+    { path: '/bots', icon: Bot, label: 'Trading Bots' },
     { path: '/exchange', icon: Wallet, label: 'Exchange' },
+    { path: '/web3', icon: Globe, label: 'Web3 Hub' },
+    { path: '/nft', icon: Image, label: 'NFT Gallery' },
+    { path: '/gamefi', icon: Gamepad2, label: 'GameFi' },
+    { path: '/rwa', icon: Building2, label: 'RWA Assets' },
     { path: '/pricing', icon: DollarSign, label: 'Upgrade' },
   ];
 
