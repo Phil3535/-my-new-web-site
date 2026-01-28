@@ -6,7 +6,9 @@ import {
   DollarSign, Activity, Clock, Check, AlertCircle, Loader2,
   ArrowUpRight, ArrowDownRight, Wallet, Link2, Unlink,
   Globe, Image, Gamepad2, Building2, Coins, Trophy, ExternalLink,
-  PieChart, TrendingDown, Layers
+  PieChart, TrendingDown, Layers, Anchor, Newspaper, Gauge,
+  Calculator, Users, Bell, GraduationCap, Gift, Sun, Moon,
+  Copy, Eye, Star, Flame, Target, BookOpen, Award
 } from 'lucide-react';
 import './App.css';
 
