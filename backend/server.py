@@ -772,6 +772,316 @@ async def get_aggregated_portfolio(current_user: dict = Depends(get_current_user
         }
     }
 
+# ============== WHALE TRACKER ENDPOINTS ==============
+
+WHALE_MOVEMENTS = [
+    {"id": "w1", "wallet": "0x28C6...9e2F", "label": "Jump Trading", "action": "buy", "token": "ETH", "amount": 15000, "value_usd": 42750000, "time": "2 min ago", "exchange": "Binance"},
+    {"id": "w2", "wallet": "0x7a25...1d8A", "label": "Alameda Research", "action": "sell", "token": "BTC", "amount": 850, "value_usd": 36125000, "time": "8 min ago", "exchange": "Coinbase"},
+    {"id": "w3", "wallet": "0x3f5C...8e1B", "label": "Unknown Whale", "action": "buy", "token": "SOL", "amount": 250000, "value_usd": 25000000, "time": "15 min ago", "exchange": "FTX"},
+    {"id": "w4", "wallet": "0x9d4E...2c7F", "label": "Galaxy Digital", "action": "transfer", "token": "USDC", "amount": 50000000, "value_usd": 50000000, "time": "23 min ago", "exchange": "Cold Wallet"},
+    {"id": "w5", "wallet": "0x1b8D...5a3C", "label": "Wintermute", "action": "buy", "token": "ARB", "amount": 5000000, "value_usd": 5500000, "time": "31 min ago", "exchange": "Uniswap"},
+    {"id": "w6", "wallet": "0x6c2A...9f4E", "label": "Cumberland", "action": "sell", "token": "ETH", "amount": 8500, "value_usd": 24225000, "time": "45 min ago", "exchange": "OTC"},
+    {"id": "w7", "wallet": "0x4e9B...3d2A", "label": "Three Arrows", "action": "buy", "token": "MATIC", "amount": 12000000, "value_usd": 9600000, "time": "1 hr ago", "exchange": "Binance"},
+    {"id": "w8", "wallet": "0x8f1C...7e5D", "label": "Paradigm", "action": "transfer", "token": "WBTC", "amount": 500, "value_usd": 21250000, "time": "1.5 hr ago", "exchange": "Aave"},
+]
+
+@api_router.get("/whale/movements")
+async def get_whale_movements(current_user: dict = Depends(get_current_user)):
+    """Get recent whale wallet movements"""
+    return {
+        "movements": WHALE_MOVEMENTS,
+        "stats": {
+            "total_volume_24h": 215450000,
+            "buy_volume": 125850000,
+            "sell_volume": 60350000,
+            "transfer_volume": 71250000,
+            "most_active_token": "ETH"
+        }
+    }
+
+@api_router.get("/whale/tracked")
+async def get_tracked_whales(current_user: dict = Depends(get_current_user)):
+    """Get user's tracked whale wallets"""
+    tracked = await db.tracked_whales.find({"user_id": current_user["_id"]}).to_list(50)
+    if not tracked:
+        return {"tracked": [
+            {"address": "0x28C6...9e2F", "label": "Jump Trading", "alerts": True},
+            {"address": "0x7a25...1d8A", "label": "Alameda Research", "alerts": True},
+        ]}
+    return {"tracked": tracked}
+
+class TrackWhale(BaseModel):
+    address: str
+    label: str = ""
+
+@api_router.post("/whale/track")
+async def track_whale(data: TrackWhale, current_user: dict = Depends(get_current_user)):
+    """Track a whale wallet"""
+    whale_data = {
+        "_id": str(uuid.uuid4()),
+        "user_id": current_user["_id"],
+        "address": data.address,
+        "label": data.label or f"Whale {data.address[:8]}",
+        "alerts": True,
+        "created_at": datetime.now(timezone.utc)
+    }
+    await db.tracked_whales.insert_one(whale_data)
+    return {"status": "tracking", "whale": whale_data}
+
+# ============== NEWS FEED ENDPOINTS ==============
+
+CRYPTO_NEWS = [
+    {"id": "n1", "title": "Bitcoin Surges Past $45K as ETF Inflows Hit Record", "source": "CoinDesk", "sentiment": "bullish", "score": 0.85, "category": "BTC", "time": "10 min ago", "url": "#"},
+    {"id": "n2", "title": "Ethereum Foundation Announces Major Protocol Upgrade", "source": "The Block", "sentiment": "bullish", "score": 0.78, "category": "ETH", "time": "25 min ago", "url": "#"},
+    {"id": "n3", "title": "SEC Delays Decision on Spot ETH ETF Applications", "source": "Bloomberg", "sentiment": "bearish", "score": -0.45, "category": "Regulation", "time": "1 hr ago", "url": "#"},
+    {"id": "n4", "title": "Solana DeFi TVL Reaches All-Time High of $5B", "source": "DeFi Llama", "sentiment": "bullish", "score": 0.72, "category": "SOL", "time": "2 hr ago", "url": "#"},
+    {"id": "n5", "title": "Major Exchange Reports Suspicious Trading Activity", "source": "Reuters", "sentiment": "bearish", "score": -0.62, "category": "Exchange", "time": "3 hr ago", "url": "#"},
+    {"id": "n6", "title": "NFT Market Shows Signs of Recovery in Q4", "source": "NFT Now", "sentiment": "neutral", "score": 0.15, "category": "NFT", "time": "4 hr ago", "url": "#"},
+    {"id": "n7", "title": "Layer 2 Solutions Process Record $10B in Daily Volume", "source": "L2Beat", "sentiment": "bullish", "score": 0.81, "category": "L2", "time": "5 hr ago", "url": "#"},
+    {"id": "n8", "title": "Central Banks Accelerate CBDC Development Plans", "source": "Financial Times", "sentiment": "neutral", "score": 0.05, "category": "CBDC", "time": "6 hr ago", "url": "#"},
+]
+
+@api_router.get("/news/feed")
+async def get_news_feed(current_user: dict = Depends(get_current_user)):
+    """Get AI-analyzed crypto news feed"""
+    return {
+        "news": CRYPTO_NEWS,
+        "overall_sentiment": {
+            "score": 0.42,
+            "label": "Moderately Bullish",
+            "bullish_count": 5,
+            "bearish_count": 2,
+            "neutral_count": 1
+        }
+    }
+
+# ============== FEAR & GREED INDEX ENDPOINTS ==============
+
+@api_router.get("/market/fear-greed")
+async def get_fear_greed_index(current_user: dict = Depends(get_current_user)):
+    """Get market fear & greed index"""
+    import random
+    
+    # Generate realistic fear & greed data
+    current_value = 65  # 0-100 scale
+    
+    history = []
+    value = current_value
+    for i in range(30):
+        value = max(5, min(95, value + random.randint(-8, 8)))
+        history.append({
+            "date": f"Day -{30-i}",
+            "value": value,
+            "label": "Extreme Fear" if value < 20 else "Fear" if value < 40 else "Neutral" if value < 60 else "Greed" if value < 80 else "Extreme Greed"
+        })
+    
+    return {
+        "current": {
+            "value": current_value,
+            "label": "Greed",
+            "description": "Market participants are showing signs of greed"
+        },
+        "history": history,
+        "factors": [
+            {"name": "Volatility", "value": 58, "impact": "neutral"},
+            {"name": "Market Momentum", "value": 72, "impact": "positive"},
+            {"name": "Social Media", "value": 68, "impact": "positive"},
+            {"name": "Surveys", "value": 61, "impact": "neutral"},
+            {"name": "Bitcoin Dominance", "value": 45, "impact": "neutral"},
+            {"name": "Google Trends", "value": 75, "impact": "positive"},
+        ]
+    }
+
+# ============== TAX CALCULATOR ENDPOINTS ==============
+
+@api_router.get("/tax/summary")
+async def get_tax_summary(current_user: dict = Depends(get_current_user)):
+    """Get tax calculation summary"""
+    # Sample tax data
+    return {
+        "year": 2024,
+        "total_gains": 15420.50,
+        "total_losses": 3250.00,
+        "net_gain": 12170.50,
+        "short_term_gains": 8500.00,
+        "long_term_gains": 6920.50,
+        "estimated_tax": 2434.10,
+        "tax_rate": 20,
+        "transactions": [
+            {"date": "2024-03-15", "type": "sell", "asset": "BTC", "amount": 0.5, "proceeds": 21250, "cost_basis": 18500, "gain": 2750, "term": "long"},
+            {"date": "2024-06-22", "type": "sell", "asset": "ETH", "amount": 5, "proceeds": 14250, "cost_basis": 12000, "gain": 2250, "term": "short"},
+            {"date": "2024-08-10", "type": "sell", "asset": "SOL", "amount": 100, "proceeds": 8500, "cost_basis": 11750, "gain": -3250, "term": "short"},
+            {"date": "2024-11-05", "type": "sell", "asset": "MATIC", "amount": 5000, "proceeds": 4000, "cost_basis": 2500, "gain": 1500, "term": "long"},
+        ],
+        "status": "estimated"
+    }
+
+@api_router.get("/tax/export")
+async def export_tax_report(current_user: dict = Depends(get_current_user)):
+    """Export tax report data"""
+    return {
+        "download_url": "#",
+        "formats_available": ["CSV", "PDF", "TurboTax"],
+        "message": "Tax report ready for download"
+    }
+
+# ============== SOCIAL TRADING ENDPOINTS ==============
+
+TOP_TRADERS = [
+    {"id": "t1", "username": "CryptoKing", "avatar": "👑", "roi_30d": 45.2, "roi_all": 312.5, "followers": 12500, "win_rate": 78, "strategy": "Swing Trading", "verified": True},
+    {"id": "t2", "username": "DeFiWhale", "avatar": "🐋", "roi_30d": 38.7, "roi_all": 245.8, "followers": 8900, "win_rate": 72, "strategy": "DeFi Yield", "verified": True},
+    {"id": "t3", "username": "BTCMaxi", "avatar": "₿", "roi_30d": 32.1, "roi_all": 520.3, "followers": 15200, "win_rate": 65, "strategy": "HODL + DCA", "verified": True},
+    {"id": "t4", "username": "AltSeason", "avatar": "🚀", "roi_30d": 52.8, "roi_all": 185.4, "followers": 6700, "win_rate": 58, "strategy": "Altcoin Trading", "verified": False},
+    {"id": "t5", "username": "GridMaster", "avatar": "📊", "roi_30d": 28.4, "roi_all": 156.2, "followers": 4300, "win_rate": 82, "strategy": "Grid Bots", "verified": True},
+    {"id": "t6", "username": "NFTHunter", "avatar": "🎨", "roi_30d": 67.3, "roi_all": 425.1, "followers": 9100, "win_rate": 61, "strategy": "NFT Flipping", "verified": False},
+]
+
+@api_router.get("/social/top-traders")
+async def get_top_traders(current_user: dict = Depends(get_current_user)):
+    """Get top performing traders to copy"""
+    return {"traders": TOP_TRADERS}
+
+@api_router.get("/social/following")
+async def get_following(current_user: dict = Depends(get_current_user)):
+    """Get traders user is following"""
+    following = await db.following.find({"user_id": current_user["_id"]}).to_list(50)
+    if not following:
+        return {"following": [], "total_copied_value": 0}
+    return {"following": following}
+
+class FollowTrader(BaseModel):
+    trader_id: str
+    copy_amount: float = 0
+
+@api_router.post("/social/follow")
+async def follow_trader(data: FollowTrader, current_user: dict = Depends(get_current_user)):
+    """Follow/copy a trader"""
+    trader = next((t for t in TOP_TRADERS if t["id"] == data.trader_id), None)
+    if not trader:
+        raise HTTPException(status_code=404, detail="Trader not found")
+    
+    follow_data = {
+        "_id": str(uuid.uuid4()),
+        "user_id": current_user["_id"],
+        "trader_id": data.trader_id,
+        "trader_name": trader["username"],
+        "copy_amount": data.copy_amount,
+        "created_at": datetime.now(timezone.utc)
+    }
+    await db.following.insert_one(follow_data)
+    return {"status": "following", "trader": trader["username"]}
+
+# ============== ALERTS SYSTEM ENDPOINTS ==============
+
+@api_router.get("/alerts/list")
+async def get_alerts(current_user: dict = Depends(get_current_user)):
+    """Get user's alerts"""
+    alerts = await db.alerts.find({"user_id": current_user["_id"]}).to_list(100)
+    if not alerts:
+        return {"alerts": [
+            {"id": "a1", "type": "price", "asset": "BTC", "condition": "above", "value": 50000, "active": True, "triggered": False},
+            {"id": "a2", "type": "price", "asset": "ETH", "condition": "below", "value": 2500, "active": True, "triggered": False},
+            {"id": "a3", "type": "whale", "asset": "Any", "condition": "movement", "value": 10000000, "active": True, "triggered": True},
+        ]}
+    result = []
+    for a in alerts:
+        a["id"] = a.pop("_id")
+        result.append(a)
+    return {"alerts": result}
+
+class CreateAlert(BaseModel):
+    type: str  # price, whale, portfolio
+    asset: str
+    condition: str
+    value: float
+
+@api_router.post("/alerts/create")
+async def create_alert(data: CreateAlert, current_user: dict = Depends(get_current_user)):
+    """Create a new alert"""
+    alert = {
+        "_id": str(uuid.uuid4()),
+        "user_id": current_user["_id"],
+        "type": data.type,
+        "asset": data.asset,
+        "condition": data.condition,
+        "value": data.value,
+        "active": True,
+        "triggered": False,
+        "created_at": datetime.now(timezone.utc)
+    }
+    await db.alerts.insert_one(alert)
+    alert["id"] = alert.pop("_id")
+    return {"status": "created", "alert": alert}
+
+@api_router.delete("/alerts/{alert_id}")
+async def delete_alert(alert_id: str, current_user: dict = Depends(get_current_user)):
+    """Delete an alert"""
+    result = await db.alerts.delete_one({"_id": alert_id, "user_id": current_user["_id"]})
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Alert not found")
+    return {"status": "deleted"}
+
+# ============== LEARNING CENTER ENDPOINTS ==============
+
+LEARNING_CONTENT = [
+    {"id": "l1", "title": "Crypto Trading 101", "category": "Beginner", "duration": "15 min", "type": "article", "completed": False, "icon": "📚"},
+    {"id": "l2", "title": "Understanding DeFi", "category": "Intermediate", "duration": "20 min", "type": "video", "completed": False, "icon": "🎬"},
+    {"id": "l3", "title": "Grid Trading Strategy", "category": "Advanced", "duration": "25 min", "type": "course", "completed": False, "icon": "🎓"},
+    {"id": "l4", "title": "NFT Fundamentals", "category": "Beginner", "duration": "12 min", "type": "article", "completed": True, "icon": "📚"},
+    {"id": "l5", "title": "Risk Management", "category": "Intermediate", "duration": "18 min", "type": "video", "completed": False, "icon": "🎬"},
+    {"id": "l6", "title": "Technical Analysis", "category": "Advanced", "duration": "45 min", "type": "course", "completed": False, "icon": "🎓"},
+    {"id": "l7", "title": "Wallet Security", "category": "Beginner", "duration": "10 min", "type": "article", "completed": True, "icon": "📚"},
+    {"id": "l8", "title": "Yield Farming Guide", "category": "Advanced", "duration": "30 min", "type": "course", "completed": False, "icon": "🎓"},
+]
+
+@api_router.get("/learn/content")
+async def get_learning_content(current_user: dict = Depends(get_current_user)):
+    """Get learning center content"""
+    return {
+        "content": LEARNING_CONTENT,
+        "progress": {
+            "completed": 2,
+            "total": len(LEARNING_CONTENT),
+            "percentage": 25
+        },
+        "categories": ["Beginner", "Intermediate", "Advanced"]
+    }
+
+@api_router.post("/learn/{content_id}/complete")
+async def mark_content_complete(content_id: str, current_user: dict = Depends(get_current_user)):
+    """Mark learning content as complete"""
+    return {"status": "completed", "content_id": content_id, "xp_earned": 50}
+
+# ============== REFERRAL PROGRAM ENDPOINTS ==============
+
+@api_router.get("/referral/stats")
+async def get_referral_stats(current_user: dict = Depends(get_current_user)):
+    """Get user's referral stats"""
+    return {
+        "referral_code": f"CRYPTO{current_user['_id'][:6].upper()}",
+        "referral_link": f"https://cryptobotpro.com/ref/{current_user['_id'][:8]}",
+        "total_referrals": 5,
+        "active_referrals": 3,
+        "total_earned": 145.00,
+        "pending_rewards": 29.00,
+        "tier": "Silver",
+        "next_tier": "Gold",
+        "referrals_to_next_tier": 5,
+        "rewards_structure": [
+            {"tier": "Bronze", "referrals": "0-4", "commission": "10%"},
+            {"tier": "Silver", "referrals": "5-14", "commission": "15%"},
+            {"tier": "Gold", "referrals": "15-49", "commission": "20%"},
+            {"tier": "Platinum", "referrals": "50+", "commission": "25%"},
+        ],
+        "recent_referrals": [
+            {"username": "User***23", "date": "2024-01-15", "status": "active", "earned": 29.00},
+            {"username": "User***87", "date": "2024-01-10", "status": "active", "earned": 58.00},
+            {"username": "User***45", "date": "2024-01-05", "status": "active", "earned": 58.00},
+            {"username": "User***12", "date": "2023-12-28", "status": "inactive", "earned": 0},
+            {"username": "User***99", "date": "2023-12-20", "status": "inactive", "earned": 0},
+        ]
+    }
+
 # Health check
 @api_router.get("/")
 async def root():
