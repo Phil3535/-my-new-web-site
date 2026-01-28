@@ -387,6 +387,7 @@ const DashboardLayout = ({ children }) => {
 
   const navItems = [
     { path: '/dashboard', icon: BarChart3, label: 'Dashboard' },
+    { path: '/portfolio', icon: PieChart, label: 'Portfolio' },
     { path: '/bots', icon: Bot, label: 'Trading Bots' },
     { path: '/exchange', icon: Wallet, label: 'Exchange' },
     { path: '/web3', icon: Globe, label: 'Web3 Hub' },
