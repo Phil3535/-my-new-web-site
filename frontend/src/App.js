@@ -8,11 +8,34 @@ import {
   Globe, Image, Gamepad2, Building2, Coins, Trophy, ExternalLink,
   PieChart, TrendingDown, Layers, Anchor, Newspaper, Gauge,
   Calculator, Users, Bell, GraduationCap, Gift, Sun, Moon,
-  Copy, Eye, Star, Flame, Target, BookOpen, Award
+  Copy, Eye, Star, Flame, Target, BookOpen, Award,
+  LayoutDashboard, CreditCard, UserCheck, Server, TrendingUp as Growth
 } from 'lucide-react';
 import './App.css';
 
 const API_URL = process.env.REACT_APP_BACKEND_URL;
+
+// Theme Context
+const ThemeContext = createContext();
+
+const useTheme = () => useContext(ThemeContext);
+
+const ThemeProvider = ({ children }) => {
+  const [theme, setTheme] = useState(() => localStorage.getItem('theme') || 'dark');
+  
+  useEffect(() => {
+    document.documentElement.setAttribute('data-theme', theme);
+    localStorage.setItem('theme', theme);
+  }, [theme]);
+  
+  const toggleTheme = () => setTheme(prev => prev === 'dark' ? 'light' : 'dark');
+  
+  return (
+    <ThemeContext.Provider value={{ theme, toggleTheme }}>
+      {children}
+    </ThemeContext.Provider>
+  );
+};
 
 // Helper function to handle API responses properly using XMLHttpRequest
 const apiRequest = (url, options = {}) => {
